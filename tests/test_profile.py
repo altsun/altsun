@@ -1,0 +1,77 @@
+import importlib.util
+import itertools
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("profile_stats", ROOT / "scripts/update_stats.py")
+stats = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(stats)
+
+
+class ProfileContract(unittest.TestCase):
+    def assert_partition(self, original, result):
+        # Independent regex-based oracle for the updater's split-based rewrite.
+        pattern = re.compile(
+            r"\A(.*?)" + re.escape(stats.START) + r".*?" + re.escape(stats.END) + r"(.*)\Z",
+            re.S,
+        )
+        expected, actual = pattern.fullmatch(original), pattern.fullmatch(result)
+        self.assertIsNotNone(expected)
+        self.assertIsNotNone(actual)
+        self.assertEqual(result.count(stats.START), 1)
+        self.assertEqual(result.count(stats.END), 1)
+        self.assertEqual(actual.groups(), expected.groups())
+
+    def test_generated_stats_are_confined_to_their_partition(self):
+        profile = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("![Build. Automate. Verify.](assets/profile-banner.svg)", profile)
+        inputs = ({}, {"Python": 5}, {"TypeScript": 2, "C<&": 3}, {"AutoLISP": 0})
+        separators = ("\n", "\r\n")
+        count = 0
+        for eol, languages, merged in itertools.product(separators, inputs, (0, 15, 1000)):
+            with self.subTest(eol=eol, languages=languages, merged=merged):
+                source = profile.replace("\n", eol)
+                updated = stats.replace_stats(source, stats.render(languages, merged))
+                self.assert_partition(source, updated)
+                self.assertEqual(stats.replace_stats(updated, stats.render(languages, merged)), updated)
+                count += 1
+        self.assertEqual(count, 24)
+
+    def test_partition_oracle_rejects_overwrites(self):
+        profile = (ROOT / "README.md").read_text(encoding="utf-8")
+        updated = stats.replace_stats(profile, stats.render({"Python": 5}, 15))
+        wrong = [
+            updated.replace("assets/profile-banner.svg", "assets/languages.svg", 1),
+            updated.replace("[Browse all repositories", "[Browse old repositories", 1),
+            updated.replace(stats.START, stats.START + stats.START, 1),
+        ]
+        for mutation in wrong:
+            self.assertNotEqual(updated, mutation)
+            with self.assertRaises(AssertionError):
+                self.assert_partition(profile, mutation)
+
+    def test_banner_is_passive_and_self_contained(self):
+        svg = "{http://www.w3.org/2000/svg}"
+        markup = (ROOT / "assets/profile-banner.svg").read_text(encoding="utf-8")
+        root = ET.fromstring(markup)
+        allowed = {
+            "svg", "title", "desc", "defs", "linearGradient", "stop", "pattern", "circle",
+            "rect", "path", "text", "g",
+        }
+        ids = {item.attrib["id"] for item in root.iter() if "id" in item.attrib}
+        self.assertEqual(root.tag, svg + "svg")
+        self.assertEqual(root.attrib["role"], "img")
+        self.assertEqual(root.attrib["viewBox"], "0 0 920 228")
+        self.assertTrue(set(root.attrib["aria-labelledby"].split()) <= ids)
+        for part in root.iter():
+            self.assertTrue(part.tag.startswith(svg) and part.tag[len(svg):] in allowed)
+            for attr, value in part.attrib.items():
+                self.assertFalse("href" in attr.lower() or attr.lower().startswith("on"))
+                self.assertFalse(attr.lower() == "style")
+                if "url(" in value:
+                    ref = re.fullmatch(r"url\(#([A-Za-z0-9-]+)\)", value)
+                    self.assertIsNotNone(ref)
+                    self.assertIn(ref.group(1), ids)

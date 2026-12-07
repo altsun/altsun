@@ -1,21 +1,29 @@
-# Duong The Pham / altsun
+![Build. Automate. Verify.](assets/profile-banner.svg)
 
-Small tools for practical problems — from AutoCAD automation to Vietnamese text utilities.
+# Duong The Pham · @altsun
 
-## 🛠 Tools I work with
+**Software engineer building developer tools and bilingual web apps.**
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![PyQt5](https://img.shields.io/badge/PyQt5-41CD52?style=flat&logo=qt&logoColor=white)
-![AutoLISP](https://img.shields.io/badge/AutoLISP-8B5CF6?style=flat)
-![AutoCAD](https://img.shields.io/badge/AutoCAD-E51050?style=flat)
+I started with AutoCAD scripts that took repetitive work off my plate. The projects have changed, but the goal hasn't: make useful tools, then make their behavior easy to verify. My backend work is in Java and Spring Boot; my open-source projects also use Python, TypeScript, and AutoLISP.
 
-## 📌 Featured Projects
+[Projects](#projects) · [Tiếng Việt](#tiếng-việt) · [Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)
 
-| Project | What you'll find |
-| --- | --- |
-| [My-Lisps](https://github.com/altsun/My-Lisps) | A collection of AutoLISP routines for AutoCAD. |
-| [Vietnamese Unicode Converter](https://github.com/altsun/Vietnamese-Unicode-Converter) | A Python / PyQt5 utility that converts composed Vietnamese Unicode characters into `\U+xxxx` patterns. |
-| [CV Studio](https://github.com/altsun/cv-studio) | A bilingual résumé builder with live preview, templates, and A4 PDF export. [Try it online](https://cv-studio-phi.vercel.app/). |
+## Projects
+
+### [Agent Ops](https://github.com/altsun/agent-ops) · Tooling for coding agents
+Version shared skills and rules across projects, capture model usage, and audit cost estimates. Usage collection runs locally; the repository includes a synthetic end-to-end test pipeline. [Read the verification notes](https://github.com/altsun/agent-ops/blob/main/docs/validation.md).
+
+### [CV Studio](https://github.com/altsun/cv-studio) · A bilingual résumé builder
+Edit your résumé in Vietnamese or English, preview page breaks, and export an A4 PDF. Drafts and version history stay in your browser. [Try the app](https://cv-studio-phi.vercel.app/).
+
+### [Manga Reader](https://github.com/altsun/manga-reader) · Bring your own library
+A self-hosted reader with Google Drive storage and a Vietnamese–English interface. The repo ships source code and original demo images, not a manga library.
+
+**Where it started:** [My-Lisps](https://github.com/altsun/My-Lisps) is a collection of AutoLISP routines for AutoCAD. [Vietnamese Unicode Converter](https://github.com/altsun/Vietnamese-Unicode-Converter) turns Vietnamese characters into Unicode escapes for scripts and tools.
+
+## Tiếng Việt
+
+Mình là kỹ sư phần mềm, làm backend với Java và Spring Boot. Mình bắt đầu bằng các script AutoCAD để bớt thao tác lặp. Gần đây mình xây [Agent Ops](https://github.com/altsun/agent-ops) để quản lý kỹ năng, quy tắc và mức sử dụng của coding agent, cùng hai ứng dụng Anh–Việt: [CV Studio](https://github.com/altsun/cv-studio) và [Manga Reader](https://github.com/altsun/manga-reader).
 
 <!-- STATS:START -->
 ## 🤝 Open Source Contributions
@@ -31,6 +39,4 @@ Based on source-code bytes reported by GitHub, not proficiency. Forks, archived 
 Updated weekly on Mondays at 07:00 Vietnam time. PR counts may lag behind GitHub's search index.
 <!-- STATS:END -->
 
----
-
-[Explore my repositories →](https://github.com/altsun?tab=repositories)
+[Browse all repositories →](https://github.com/altsun?tab=repositories)
