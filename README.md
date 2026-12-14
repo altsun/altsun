@@ -32,7 +32,7 @@ Mình là kỹ sư phần mềm, làm backend với Java và Spring Boot. Mình 
 
 ## 📊 Languages across my public repositories
 
-![Language shares — Common Lisp: 40.8%, JavaScript: 19.0%, Python: 18.2%, TypeScript: 16.4%, PLpgSQL: 3.3%, CSS: 1.5%, HTML: 0.6%, Lean: 0.2%, Clean: 0.0%](assets/languages.svg)
+![Language shares — Common Lisp: 29.9%, JavaScript: 27.7%, Python: 24.8%, TypeScript: 13.0%, PLpgSQL: 2.4%, CSS: 1.1%, HTML: 0.4%, PowerShell: 0.4%, Lean: 0.2%, Clean: 0.0%, Shell: 0.0%](assets/languages.svg)
 
 Based on source-code bytes reported by GitHub, not proficiency. Forks, archived repositories and this profile repository are excluded. GitHub may classify AutoLISP as Common Lisp. Percentages may not total 100% due to rounding.
 
