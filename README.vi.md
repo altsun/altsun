@@ -1,0 +1,31 @@
+# Phạm Thế Dương · @altsun
+
+**Kỹ sư phần mềm, xây công cụ cho lập trình viên và ứng dụng web song ngữ.**
+
+[English](README.md) · **Tiếng Việt**
+
+Mình bắt đầu bằng các script AutoCAD để bớt thao tác lặp. Dự án đã thay đổi, nhưng mục tiêu vẫn vậy: làm công cụ có ích và giúp người khác dễ kiểm chứng cách nó hoạt động. Mình làm backend với Java và Spring Boot; các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.
+
+## Dự án nổi bật
+
+### [Agent Ops](https://github.com/altsun/agent-ops) · Công cụ cho tác nhân lập trình
+
+Quản lý phiên bản các kỹ năng và quy tắc dùng chung giữa nhiều dự án, ghi nhận mức sử dụng mô hình và đối soát chi phí ước tính. Phần thu thập chạy trên máy cá nhân. Repo có bộ kiểm thử đầu cuối bằng dữ liệu mô phỏng. [Xem ghi chú kiểm chứng](https://github.com/altsun/agent-ops/blob/main/docs/validation.md).
+
+### [CV Studio](https://github.com/altsun/cv-studio) · Công cụ tạo CV song ngữ
+
+Soạn CV bằng tiếng Việt hoặc tiếng Anh, xem trước ngắt trang và xuất PDF khổ A4. Bản nháp và lịch sử phiên bản được lưu trong trình duyệt. [Mở ứng dụng](https://cv-studio-phi.vercel.app/).
+
+### [Manga Reader](https://github.com/altsun/manga-reader) · Đọc bộ truyện của riêng bạn
+
+Ứng dụng đọc truyện có thể tự triển khai, dùng Google Drive để lưu trữ và có giao diện Anh–Việt. Repo chỉ chứa mã nguồn và ảnh minh họa mẫu, không kèm kho truyện.
+
+**Những dự án đầu tiên:** [My-Lisps](https://github.com/altsun/My-Lisps) là bộ hàm AutoLISP cho AutoCAD. [Vietnamese Unicode Converter](https://github.com/altsun/Vietnamese-Unicode-Converter) chuyển ký tự tiếng Việt thành chuỗi mã Unicode để dùng trong script và công cụ.
+
+## Cộng đồng
+
+Mình là thành viên ủng hộ ([Supporting Member](https://www.python.org/psf/membership/supporting/)) của Python Software Foundation.
+
+<a href="https://www.python.org/supportingmemberbadge/"><img src="assets/psf-supporting-member.png" alt="Huy hiệu thành viên ủng hộ Python Software Foundation" width="180"></a>
+
+[Xem thống kê và đóng góp mã nguồn mở (bản tiếng Anh)](README.md) · [Xem tất cả repo](https://github.com/altsun?tab=repositories)

@@ -4,9 +4,11 @@
 
 **Software engineer building developer tools and bilingual web apps.**
 
+**English** · [Tiếng Việt](README.vi.md)
+
 I started with AutoCAD scripts that took repetitive work off my plate. The projects have changed, but the goal hasn't: make useful tools, then make their behavior easy to verify. My backend work is in Java and Spring Boot; my open-source projects also use Python, TypeScript, and AutoLISP.
 
-[Projects](#projects) · [Tiếng Việt](#tiếng-việt) · [Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)
+[Projects](#projects) · [Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)
 
 ## Projects
 
@@ -21,9 +23,11 @@ A self-hosted reader with Google Drive storage and a Vietnamese–English interf
 
 **Where it started:** [My-Lisps](https://github.com/altsun/My-Lisps) is a collection of AutoLISP routines for AutoCAD. [Vietnamese Unicode Converter](https://github.com/altsun/Vietnamese-Unicode-Converter) turns Vietnamese characters into Unicode escapes for scripts and tools.
 
-## Tiếng Việt
+## Community
 
-Mình là kỹ sư phần mềm, làm backend với Java và Spring Boot. Mình bắt đầu bằng các script AutoCAD để bớt thao tác lặp. Gần đây mình xây [Agent Ops](https://github.com/altsun/agent-ops) để quản lý kỹ năng, quy tắc và mức sử dụng của coding agent, cùng hai ứng dụng Anh–Việt: [CV Studio](https://github.com/altsun/cv-studio) và [Manga Reader](https://github.com/altsun/manga-reader).
+I'm a [Supporting Member of the Python Software Foundation](https://www.python.org/psf/membership/supporting/).
+
+<a href="https://www.python.org/supportingmemberbadge/"><img src="assets/psf-supporting-member.png" alt="Python Software Foundation Supporting Member badge" width="180"></a>
 
 <!-- STATS:START -->
 ## 🤝 Open Source Contributions

@@ -23,3 +23,13 @@ prior main version and is unchanged. The banner was rendered locally at
 **Limits.** This covers the finite fixtures and the current static assets; it
 does not prove GitHub's Markdown renderer or live GitHub API responses. The
 external project links and numerical statistics retain their own provenance.
+
+**Bilingual profile.** The same test command checks reciprocal language
+navigation, shared project and badge links, localized headings and the PNG
+header. A bounded model exercises all 16 combinations of correct/broken
+navigation, statistics ownership, shared badge path, and locale separation.
+Only the intact combination is accepted; missing language links, copied
+statistics markers, missing assets, and merged language sections are negative
+controls. The existing 24 statistics rewrite cases still check the real
+English README and ensure the weekly job cannot rewrite the badge or links.
+This verifies structure, not translation quality or GitHub rendering.
