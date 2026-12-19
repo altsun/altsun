@@ -1,49 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="372" viewBox="0 0 640 372" role="img" aria-labelledby="title desc">
 <title id="title">Public repository language shares</title>
-<desc id="desc">Common Lisp: 29.9%, JavaScript: 27.7%, Python: 24.8%, TypeScript: 13.0%, PLpgSQL: 2.4%, CSS: 1.1%, HTML: 0.4%, PowerShell: 0.4%, Lean: 0.2%, Clean: 0.0%, Shell: 0.0%</desc>
+<desc id="desc">JavaScript: 29.1%, Python: 28.1%, Common Lisp: 27.1%, TypeScript: 11.1%, PLpgSQL: 2.4%, CSS: 0.8%, HTML: 0.4%, Lean: 0.4%, PowerShell: 0.3%, Shell: 0.2%, Clean: 0.0%</desc>
 <rect width="640" height="372" rx="12" fill="#0d1117"/>
-<rect x="20.0000" y="20" width="179.6436" height="18" fill="#3fb68b"/>
-<circle cx="26" cy="61" r="5" fill="#3fb68b"/>
-<text x="42" y="66" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Common Lisp</text>
-<text x="620" y="66" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">29.9%</text>
-<rect x="199.6436" y="20" width="166.4918" height="18" fill="#f1e05a"/>
-<circle cx="26" cy="89" r="5" fill="#f1e05a"/>
-<text x="42" y="94" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">JavaScript</text>
-<text x="620" y="94" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">27.7%</text>
-<rect x="366.1353" y="20" width="148.5127" height="18" fill="#3572a5"/>
-<circle cx="26" cy="117" r="5" fill="#3572a5"/>
-<text x="42" y="122" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Python</text>
-<text x="620" y="122" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">24.8%</text>
-<rect x="514.6480" y="20" width="77.9699" height="18" fill="#3178c6"/>
+<rect x="20.0000" y="20" width="174.5424" height="18" fill="#f1e05a"/>
+<circle cx="26" cy="61" r="5" fill="#f1e05a"/>
+<text x="42" y="66" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">JavaScript</text>
+<text x="620" y="66" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">29.1%</text>
+<rect x="194.5424" y="20" width="168.8489" height="18" fill="#3572a5"/>
+<circle cx="26" cy="89" r="5" fill="#3572a5"/>
+<text x="42" y="94" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Python</text>
+<text x="620" y="94" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">28.1%</text>
+<rect x="363.3913" y="20" width="162.8607" height="18" fill="#3fb68b"/>
+<circle cx="26" cy="117" r="5" fill="#3fb68b"/>
+<text x="42" y="122" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Common Lisp</text>
+<text x="620" y="122" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">27.1%</text>
+<rect x="526.2521" y="20" width="66.7565" height="18" fill="#3178c6"/>
 <circle cx="26" cy="145" r="5" fill="#3178c6"/>
 <text x="42" y="150" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">TypeScript</text>
-<text x="620" y="150" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">13.0%</text>
-<rect x="592.6179" y="20" width="14.4116" height="18" fill="#fb923c"/>
+<text x="620" y="150" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">11.1%</text>
+<rect x="593.0086" y="20" width="14.6640" height="18" fill="#fb923c"/>
 <circle cx="26" cy="173" r="5" fill="#fb923c"/>
 <text x="42" y="178" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">PLpgSQL</text>
 <text x="620" y="178" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">2.4%</text>
-<rect x="607.0295" y="20" width="6.8299" height="18" fill="#563d7c"/>
+<rect x="607.6726" y="20" width="4.6491" height="18" fill="#563d7c"/>
 <circle cx="26" cy="201" r="5" fill="#563d7c"/>
 <text x="42" y="206" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">CSS</text>
-<text x="620" y="206" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">1.1%</text>
-<rect x="613.8594" y="20" width="2.5591" height="18" fill="#e34c26"/>
+<text x="620" y="206" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.8%</text>
+<rect x="612.3217" y="20" width="2.2648" height="18" fill="#e34c26"/>
 <circle cx="26" cy="229" r="5" fill="#e34c26"/>
 <text x="42" y="234" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">HTML</text>
 <text x="620" y="234" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.4%</text>
-<rect x="616.4184" y="20" width="2.2039" height="18" fill="#fb923c"/>
+<rect x="614.5865" y="20" width="2.2284" height="18" fill="#fb923c"/>
 <circle cx="26" cy="257" r="5" fill="#fb923c"/>
-<text x="42" y="262" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">PowerShell</text>
+<text x="42" y="262" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Lean</text>
 <text x="620" y="262" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.4%</text>
-<rect x="618.6224" y="20" width="1.1010" height="18" fill="#38bdf8"/>
+<rect x="616.8149" y="20" width="1.9980" height="18" fill="#38bdf8"/>
 <circle cx="26" cy="285" r="5" fill="#38bdf8"/>
-<text x="42" y="290" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Lean</text>
-<text x="620" y="290" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.2%</text>
-<rect x="619.7234" y="20" width="0.2122" height="18" fill="#3f85af"/>
-<circle cx="26" cy="313" r="5" fill="#3f85af"/>
-<text x="42" y="318" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Clean</text>
-<text x="620" y="318" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.0%</text>
-<rect x="619.9356" y="20" width="0.0644" height="18" fill="#fb923c"/>
-<circle cx="26" cy="341" r="5" fill="#fb923c"/>
-<text x="42" y="346" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Shell</text>
+<text x="42" y="290" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">PowerShell</text>
+<text x="620" y="290" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.3%</text>
+<rect x="618.8129" y="20" width="0.9947" height="18" fill="#a78bfa"/>
+<circle cx="26" cy="313" r="5" fill="#a78bfa"/>
+<text x="42" y="318" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Shell</text>
+<text x="620" y="318" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.2%</text>
+<rect x="619.8076" y="20" width="0.1924" height="18" fill="#3f85af"/>
+<circle cx="26" cy="341" r="5" fill="#3f85af"/>
+<text x="42" y="346" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">Clean</text>
 <text x="620" y="346" text-anchor="end" fill="#e6edf3" font-family="Arial, sans-serif" font-size="14">0.0%</text>
 </svg>
