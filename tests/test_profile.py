@@ -1,6 +1,7 @@
 import importlib.util
 import itertools
 import re
+import struct
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -12,6 +13,44 @@ spec.loader.exec_module(stats)
 
 
 class ProfileContract(unittest.TestCase):
+    def test_bilingual_profile_navigation_and_badge(self):
+        en = (ROOT / "README.md").read_text(encoding="utf-8")
+        vi = (ROOT / "README.vi.md").read_text(encoding="utf-8")
+        badge = "assets/psf-supporting-member.png"
+
+        def verify_pair(english, vietnamese):
+            self.assertIn("[Tiếng Việt](README.vi.md)", english)
+            self.assertIn("[English](README.md)", vietnamese)
+            self.assertEqual((english.count(stats.START), english.count(stats.END)), (1, 1))
+            self.assertNotIn(stats.START, vietnamese)
+            self.assertNotIn(stats.END, vietnamese)
+            self.assertNotIn("## Tiếng Việt", english)
+            self.assertIn("## Community", english)
+            self.assertIn("## Cộng đồng", vietnamese)
+            for page in (english, vietnamese):
+                self.assertEqual(page.count(f'src="{badge}"'), 1)
+                self.assertIn("https://www.python.org/psf/membership/supporting/", page)
+                for project in ("agent-ops", "cv-studio", "manga-reader"):
+                    self.assertIn(f"](https://github.com/altsun/{project})", page)
+
+        verify_pair(en, vi)
+        for better_link, marker_owner, badge_pair, locale_boundary in itertools.product((False, True), repeat=4):
+            english = en if better_link else en.replace("(README.vi.md)", "(missing.md)", 1)
+            if not locale_boundary:
+                english += "\n## Tiếng Việt\n"
+            vietnamese = vi if marker_owner else vi + "\n" + stats.START + "\n"
+            if not badge_pair:
+                vietnamese = vietnamese.replace(badge, "assets/missing.png", 1)
+            if all((better_link, marker_owner, badge_pair, locale_boundary)):
+                verify_pair(english, vietnamese)
+            else:
+                with self.assertRaises(AssertionError):
+                    verify_pair(english, vietnamese)
+
+        data = (ROOT / badge).read_bytes()
+        self.assertEqual(data[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        self.assertEqual(struct.unpack(">II", data[16:24]), (1080, 1080))
+
     def assert_partition(self, original, result):
         # Independent regex-based oracle for the updater's split-based rewrite.
         pattern = re.compile(
