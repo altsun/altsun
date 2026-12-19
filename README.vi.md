@@ -24,8 +24,8 @@ Soạn CV bằng tiếng Việt hoặc tiếng Anh, xem trước ngắt trang v�
 
 ## Cộng đồng
 
-Mình là thành viên ủng hộ ([Supporting Member](https://www.python.org/psf/membership/supporting/)) của Python Software Foundation.
+Mình đã quyên góp cho [Python Software Foundation](https://www.python.org/psf/donations/).
 
-<a href="https://www.python.org/supportingmemberbadge/"><img src="assets/psf-supporting-member.png" alt="Huy hiệu thành viên ủng hộ Python Software Foundation" width="180"></a>
+<a href="https://www.python.org/psf/donations/"><img src="assets/psf-donor.png" alt="Mình đã quyên góp cho Python Software Foundation!" width="180"></a>
 
 [Xem thống kê và đóng góp mã nguồn mở (bản tiếng Anh)](README.md) · [Xem tất cả repo](https://github.com/altsun?tab=repositories)

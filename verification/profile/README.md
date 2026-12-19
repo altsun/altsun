@@ -33,3 +33,11 @@ statistics markers, missing assets, and merged language sections are negative
 controls. The existing 24 statistics rewrite cases still check the real
 English README and ensure the weekly job cannot rewrite the badge or links.
 This verifies structure, not translation quality or GitHub rendering.
+
+**Donor artwork (L1).** Both locale pages must identify a donation and never
+present it as membership. Run the command above: the bounded 2×2 claim model
+accepts the donor-only wording once and rejects three states with an injected
+membership claim. The earlier 16 navigation, marker, and asset states still
+pass their expected decisions. The oracle comes from the two independent
+locale requirements. This verifies the specified strings and paths, not
+arbitrary paraphrases, GitHub rendering, or anyone's account status.

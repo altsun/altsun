@@ -25,9 +25,9 @@ A self-hosted reader with Google Drive storage and a Vietnamese–English interf
 
 ## Community
 
-I'm a [Supporting Member of the Python Software Foundation](https://www.python.org/psf/membership/supporting/).
+I donated to the [Python Software Foundation](https://www.python.org/psf/donations/).
 
-<a href="https://www.python.org/supportingmemberbadge/"><img src="assets/psf-supporting-member.png" alt="Python Software Foundation Supporting Member badge" width="180"></a>
+<a href="https://www.python.org/psf/donations/"><img src="assets/psf-donor.png" alt="I donated to the Python Software Foundation!" width="180"></a>
 
 <!-- STATS:START -->
 ## 🤝 Open Source Contributions
