@@ -16,7 +16,7 @@ class ProfileContract(unittest.TestCase):
     def test_bilingual_profile_navigation_and_badge(self):
         en = (ROOT / "README.md").read_text(encoding="utf-8")
         vi = (ROOT / "README.vi.md").read_text(encoding="utf-8")
-        badge = "assets/psf-supporting-member.png"
+        badge = "assets/psf-donor.png"
 
         def verify_pair(english, vietnamese):
             self.assertIn("[Tiếng Việt](README.vi.md)", english)
@@ -27,9 +27,14 @@ class ProfileContract(unittest.TestCase):
             self.assertNotIn("## Tiếng Việt", english)
             self.assertIn("## Community", english)
             self.assertIn("## Cộng đồng", vietnamese)
+            self.assertIn("I donated to the [Python Software Foundation]", english)
+            self.assertIn("Mình đã quyên góp cho [Python Software Foundation]", vietnamese)
             for page in (english, vietnamese):
+                self.assertNotIn("Supporting Member", page)
+                self.assertNotIn("thành viên ủng hộ", page)
+                self.assertNotIn("assets/psf-supporting-member.png", page)
                 self.assertEqual(page.count(f'src="{badge}"'), 1)
-                self.assertIn("https://www.python.org/psf/membership/supporting/", page)
+                self.assertIn("https://www.python.org/psf/donations/", page)
                 for project in ("agent-ops", "cv-studio", "manga-reader"):
                     self.assertIn(f"](https://github.com/altsun/{project})", page)
 
@@ -46,6 +51,16 @@ class ProfileContract(unittest.TestCase):
             else:
                 with self.assertRaises(AssertionError):
                     verify_pair(english, vietnamese)
+
+        # Exhaust the 2×2 membership-claim states independently of the badge state.
+        for en_claim, vi_claim in itertools.product((False, True), repeat=2):
+            english = en + ("\nI'm a Supporting Member." if en_claim else "")
+            vietnamese = vi + ("\nMình là thành viên ủng hộ." if vi_claim else "")
+            if en_claim or vi_claim:
+                with self.assertRaises(AssertionError):
+                    verify_pair(english, vietnamese)
+            else:
+                verify_pair(english, vietnamese)
 
         data = (ROOT / badge).read_bytes()
         self.assertEqual(data[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
