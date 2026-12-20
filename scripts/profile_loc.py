@@ -119,3 +119,27 @@ def collect(fetch, load=download):
             raise ValueError("GitHub did not resolve an exact source commit")
         result[project] = count_archive(load(project, sha), f"{project}-{sha}")
     return result
+
+
+def main(argv=None, collect_counts=collect):
+    """Print a fresh read-only count snapshot."""
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="Print machine-readable counts")
+    options = parser.parse_args(argv)
+    from update_stats import api
+
+    counts = collect_counts(api)
+    total = sum(counts.values())
+    if options.json:
+        print(json.dumps({"projects": counts, "total": total}, sort_keys=True))
+    else:
+        for project, count in counts.items():
+            print(f"{project}: {count:,}")
+        print(f"Total: {total:,} non-blank source lines across {len(counts)} projects.")
+
+
+if __name__ == "__main__":
+    main()

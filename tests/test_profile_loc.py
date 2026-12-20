@@ -1,9 +1,11 @@
 import io
+import json
 import itertools
 import sys
 import tarfile
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -89,6 +91,21 @@ class LineCountContract(unittest.TestCase):
                     update_stats.main()
             self.assertEqual(readme.read_bytes(), b"existing profile")
             self.assertEqual(chart.read_bytes(), b"existing chart")
+
+    def test_cli_is_read_only_and_formats_the_same_total(self):
+        for args in ([], ["--json"]):
+            output = io.StringIO()
+            snapshot = {"alpha": 1000, "beta": 234}
+            with redirect_stdout(output), patch.object(
+                update_stats, "main", side_effect=AssertionError("profile rewrite")
+            ):
+                profile_loc.main(args, collect_counts=lambda unused: snapshot)
+            if args:
+                self.assertEqual(json.loads(output.getvalue()), {"projects": snapshot, "total": 1234})
+            else:
+                self.assertEqual(output.getvalue().splitlines(),
+                                 ["alpha: 1,000", "beta: 234",
+                                  "Total: 1,234 non-blank source lines across 2 projects."])
 
     def test_bounded_public_identity_gate(self):
         for own, public, fork, archived in itertools.product((False, True), repeat=4):

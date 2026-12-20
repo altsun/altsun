@@ -68,6 +68,17 @@ root, NUL-containing data, missing source and each size boundary are negative
 controls. This is exhaustive for those finite domains, not a proof of the
 network, parser internals or project authorship.
 
+To reuse the counter without changing any profile files, run from the repo root:
+
+```sh
+python scripts/profile_loc.py
+python scripts/profile_loc.py --json
+```
+
+On Windows, `py -3 scripts/profile_loc.py` runs the same command. Both output
+modes consume the same counts as the weekly updater; the CLI fixture verifies
+identical totals and rejects a call into the profile writer.
+
 Initial measurement (2026-12-21 ICT): **90,884 lines** from these exact public snapshots. This receipt is historical; the profile count refreshes weekly.
 
 | Project | Source commit | Non-blank lines |
