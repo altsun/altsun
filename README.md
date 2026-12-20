@@ -36,7 +36,7 @@ I donated to the [Python Software Foundation](https://www.python.org/psf/donatio
 
 ## 📊 Languages across my public repositories
 
-![Language shares — JavaScript: 29.1%, Python: 28.1%, Common Lisp: 27.1%, TypeScript: 11.1%, PLpgSQL: 2.4%, CSS: 0.8%, HTML: 0.4%, Lean: 0.4%, PowerShell: 0.3%, Shell: 0.2%, Clean: 0.0%](assets/languages.svg)
+![Language shares — Python: 32.6%, JavaScript: 30.0%, Common Lisp: 23.5%, TypeScript: 9.8%, PLpgSQL: 2.1%, CSS: 0.7%, PowerShell: 0.3%, HTML: 0.3%, Lean: 0.3%, Shell: 0.2%, Clean: 0.0%](assets/languages.svg)
 
 Based on source-code bytes reported by GitHub, not proficiency. Forks, archived repositories and this profile repository are excluded. GitHub may classify AutoLISP as Common Lisp. Percentages may not total 100% due to rounding.
 
