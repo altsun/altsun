@@ -51,6 +51,11 @@ and Vietnamese Unicode Converter. It excludes forks, archived repositories,
 mirrors, private work, dependency/build directories, known generated and
 minified paths, and non-source extensions. This is a repository-size metric,
 not a claim of personal authorship or an exhaustive inventory of all projects.
+The only exception to the fork exclusion is the explicitly selected public
+Manga Translator fork. Its entire eligible snapshot, including upstream code,
+counts once in the total and is reported separately from the non-fork subtotal.
+The language-bytes chart is unchanged and still excludes all forks.
+
 Vendored or generated code with ordinary names outside the exclusion policy may
 still be included. Keep the project allowlist and exclusion policy small.
 
@@ -62,8 +67,10 @@ replace the previous profile statistics. Data caps are not proofs about GitHub.
 Run `python -m unittest discover -s tests -v`. The independent labelled-fixture
 oracle checks all 64 combinations of file type, extension, generated path,
 vendor path and line fixture, including BOM, mixed newlines, legacy single-byte text and comments. A
-separate 16-state identity control accepts exactly the selected, public,
-non-fork, non-archived state. Injected duplicate/unsafe paths, wrong archive
+separate 32-state identity model accepts only the public, non-archived
+altsun identity with the configured fork classification, and otherwise does
+not load the archive. Nine independent output cases assert that the fork
+subtotal is labelled and included once in the combined total. Injected duplicate/unsafe paths, wrong archive
 root, NUL-containing data, missing source and each size boundary are negative
 controls. This is exhaustive for those finite domains, not a proof of the
 network, parser internals or project authorship.
@@ -76,7 +83,8 @@ python scripts/profile_loc.py --json
 ```
 
 On Windows, `py -3 scripts/profile_loc.py` runs the same command. Both output
-modes consume the same counts as the weekly updater; the CLI fixture verifies
+modes consume the same counts as the weekly updater; JSON additionally lists
+which entries are forks in `forks`; the CLI fixture verifies
 identical totals and rejects a call into the profile writer.
 
 Initial measurement (2026-12-21 ICT): **90,884 lines** from these exact public snapshots. This receipt is historical; the profile count refreshes weekly.
@@ -90,3 +98,9 @@ Initial measurement (2026-12-21 ICT): **90,884 lines** from these exact public s
 | relationships | [3fb821a](https://github.com/altsun/relationships/commit/3fb821aa210974ba98b2be44f753375b7bec0cfa) | 7,467 |
 | My-Lisps | [216aab7](https://github.com/altsun/My-Lisps/commit/216aab77d6b8e1cfdbdf61ea380add8caf7a718b) | 29,875 |
 | Vietnamese-Unicode-Converter | [a8bd886](https://github.com/altsun/Vietnamese-Unicode-Converter/commit/a8bd88612f7e954d34001572835c79f4109b83d4) | 214 |
+
+Manga Translator fork inclusion receipt (2026-12-21 ICT): the public
+[`fork-main` snapshot `b96a83a`](https://github.com/altsun/manga-translator/commit/b96a83a8f7c39575cd1c12434562055005835c93)
+has **39,991** non-blank source lines. The combined displayed receipt pairs it
+with the seven snapshots above. This does not measure changes versus upstream
+or lines individually authored by altsun.

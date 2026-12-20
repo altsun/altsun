@@ -44,7 +44,10 @@ Updated weekly on Mondays at 07:00 Vietnam time. PR counts may lag behind GitHub
 
 ## Source lines across selected public projects
 
-**90,884 non-blank source lines** across **7 projects**.
+**130,875 non-blank source lines** across **8 projects**.
+
+- Selected non-fork repositories: **90,884** lines.
+- [manga-translator](https://github.com/altsun/manga-translator) (public fork): **39,991** lines, including upstream code.
 
 Counts include comments, exclude known vendor and generated paths, and describe repository contents, not individual authorship.
 [How this is measured](verification/profile/README.md#public-source-lines).
