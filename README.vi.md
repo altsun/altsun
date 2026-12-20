@@ -28,4 +28,4 @@ Mình đã quyên góp cho [Python Software Foundation](https://www.python.org/p
 
 <a href="https://www.python.org/psf/donations/"><img src="assets/psf-donor.png" alt="Mình đã quyên góp cho Python Software Foundation!" width="180"></a>
 
-[Xem thống kê và đóng góp mã nguồn mở (bản tiếng Anh)](README.md) · [Xem tất cả repo](https://github.com/altsun?tab=repositories)
+[Số dòng mã nguồn của các dự án public](README.md#source-lines-across-selected-public-projects) · [Xem thống kê và đóng góp mã nguồn mở (bản tiếng Anh)](README.md) · [Xem tất cả repo](https://github.com/altsun?tab=repositories)
