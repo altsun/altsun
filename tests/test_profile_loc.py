@@ -57,6 +57,18 @@ class LineCountContract(unittest.TestCase):
         self.assertEqual(result.split(update_stats.END)[1], "\nafter\n")
         self.assertEqual(update_stats.replace_stats(result, body), result)
 
+    def test_fork_is_labelled_without_double_counting(self):
+        for owned, fork in itertools.product((1, 99, 1000), repeat=2):
+            sources = {"sample": owned, "manga-translator": fork}
+            body = update_stats.render_source_lines(sources)
+            claims = [line for line in body.splitlines() if "**" in line]
+            self.assertEqual(claims, [
+                f"**{owned + fork:,} non-blank source lines** across **2 projects**.",
+                f"- Selected non-fork repositories: **{owned:,}** lines.",
+                "- [manga-translator](https://github.com/altsun/manga-translator) "
+                f"(public fork): **{fork:,}** lines, including upstream code.",
+            ])
+
     def test_archive_negative_controls(self):
         cases = [
             (tar_fixture([("../outside.py", b"x", True)]), "path"),
@@ -95,20 +107,21 @@ class LineCountContract(unittest.TestCase):
     def test_cli_is_read_only_and_formats_the_same_total(self):
         for args in ([], ["--json"]):
             output = io.StringIO()
-            snapshot = {"alpha": 1000, "beta": 234}
+            snapshot = {"alpha": 1000, "manga-translator": 234}
             with redirect_stdout(output), patch.object(
                 update_stats, "main", side_effect=AssertionError("profile rewrite")
             ):
                 profile_loc.main(args, collect_counts=lambda unused: snapshot)
             if args:
-                self.assertEqual(json.loads(output.getvalue()), {"projects": snapshot, "total": 1234})
+                self.assertEqual(json.loads(output.getvalue()), {"projects": snapshot, "forks": {"manga-translator": 234}, "total": 1234})
             else:
                 self.assertEqual(output.getvalue().splitlines(),
-                                 ["alpha: 1,000", "beta: 234",
+                                 ["alpha: 1,000", "manga-translator (public fork): 234",
                                   "Total: 1,234 non-blank source lines across 2 projects."])
 
     def test_bounded_public_identity_gate(self):
-        for own, public, fork, archived in itertools.product((False, True), repeat=4):
+        accepted = {(False, True, True, False, False), (True, True, True, True, False)}
+        for expected_fork, own, public, fork, archived in itertools.product((False, True), repeat=5):
             archive_calls = []
             def fetch(path):
                 if "/commits/" in path:
@@ -120,9 +133,10 @@ class LineCountContract(unittest.TestCase):
             def load(project, sha):
                 archive_calls.append((project, sha))
                 return tar_fixture([("main.py", b"x", True)])
-            # Oracle independently specifies the single authorized bit pattern.
-            with patch.object(profile_loc, "PROJECTS", ("project",)):
-                if (own, public, fork, archived) == (True, True, False, False):
+            # The truth table accepts exactly one pattern for each allowlist category.
+            with patch.multiple(profile_loc, PROJECTS=() if expected_fork else ("project",),
+                                FORKS=("project",) if expected_fork else ()):
+                if (expected_fork, own, public, fork, archived) in accepted:
                     self.assertEqual(profile_loc.collect(fetch, load), {"project": 1})
                     self.assertEqual(archive_calls, [("project", "a" * 40)])
                 else:

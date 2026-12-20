@@ -83,10 +83,22 @@ def render(languages, merged, source_lines=None):
 
 
 def render_source_lines(source_lines):
+    from profile_loc import FORKS
+
+    forks = [name for name in FORKS if name in source_lines]
+    owned_lines = sum(value for name, value in source_lines.items() if name not in forks)
+    breakdown = []
+    if forks:
+        breakdown = [f"- Selected non-fork repositories: **{owned_lines:,}** lines."]
+        breakdown += [f"- [{name}](https://github.com/altsun/{name}) (public fork): "
+                      f"**{source_lines[name]:,}** lines, including upstream code."
+                      for name in forks]
+        breakdown.append("")
     return "\n".join([
         "## Source lines across selected public projects", "",
         f"**{sum(source_lines.values()):,} non-blank source lines** across "
         f"**{len(source_lines)} projects**.", "",
+        *breakdown,
         "Counts include comments, exclude known vendor and generated paths, and describe "
         "repository contents, not individual authorship.",
         "[How this is measured](verification/profile/README.md#public-source-lines).",

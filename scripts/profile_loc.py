@@ -13,6 +13,8 @@ PROJECTS = (
     "agent-ops", "cv-studio", "manga-reader", "phi-calculator", "relationships",
     "My-Lisps", "Vietnamese-Unicode-Converter",
 )
+# No automatic fork discovery. Identity must match the configured fork status.
+FORKS = ("manga-translator",)
 SOURCE = frozenset(".c .h .cpp .hpp .cs .css .go .html .java .js .jsx .lean .lsp .mjs .cjs "
                    ".ps1 .py .rb .rs .sh .sql .ts .tsx .vue .svelte".split())
 EXCLUDED = frozenset(
@@ -106,10 +108,10 @@ def count_archive(data, root):
 
 def collect(fetch, load=download):
     result = {}
-    for project in PROJECTS:
+    for project in (*PROJECTS, *FORKS):
         meta = fetch(f"repos/{OWNER}/{project}")
         if (meta.get("full_name") != f"{OWNER}/{project}"
-                or meta.get("private") is not False or meta.get("fork") is not False
+                or meta.get("private") is not False or meta.get("fork") is not (project in FORKS)
                 or meta.get("archived") is not False):
             raise ValueError(f"Selected project is no longer an eligible public repository: {project}")
         ref = meta["default_branch"]
@@ -133,11 +135,13 @@ def main(argv=None, collect_counts=collect):
 
     counts = collect_counts(api)
     total = sum(counts.values())
+    forks = {name: counts[name] for name in FORKS if name in counts}
     if options.json:
-        print(json.dumps({"projects": counts, "total": total}, sort_keys=True))
+        print(json.dumps({"projects": counts, "forks": forks, "total": total}, sort_keys=True))
     else:
         for project, count in counts.items():
-            print(f"{project}: {count:,}")
+            label = " (public fork)" if project in forks else ""
+            print(f"{project}{label}: {count:,}")
         print(f"Total: {total:,} non-blank source lines across {len(counts)} projects.")
 
 
