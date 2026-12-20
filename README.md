@@ -41,6 +41,13 @@ I donated to the [Python Software Foundation](https://www.python.org/psf/donatio
 Based on source-code bytes reported by GitHub, not proficiency. Forks, archived repositories and this profile repository are excluded. GitHub may classify AutoLISP as Common Lisp. Percentages may not total 100% due to rounding.
 
 Updated weekly on Mondays at 07:00 Vietnam time. PR counts may lag behind GitHub's search index.
+
+## Source lines across selected public projects
+
+**90,884 non-blank source lines** across **7 projects**.
+
+Counts include comments, exclude known vendor and generated paths, and describe repository contents, not individual authorship.
+[How this is measured](verification/profile/README.md#public-source-lines).
 <!-- STATS:END -->
 
 [Browse all repositories →](https://github.com/altsun?tab=repositories)

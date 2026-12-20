@@ -64,7 +64,7 @@ def collect(fetch=api):
     return languages, result["total_count"]
 
 
-def render(languages, merged):
+def render(languages, merged, source_lines=None):
     link = "https://github.com/freeCodeCamp/freeCodeCamp/pulls?" + urlencode({"q": "is:pr is:merged author:altsun"})
     lines = ["## 🤝 Open Source Contributions", "",
              f"[**freeCodeCamp/freeCodeCamp — {merged} merged pull requests**]({link})", "",
@@ -77,7 +77,20 @@ def render(languages, merged):
         lines.append("No language data available yet.")
     lines += ["", "Based on source-code bytes reported by GitHub, not proficiency. Forks, archived repositories and this profile repository are excluded. GitHub may classify AutoLISP as Common Lisp. Percentages may not total 100% due to rounding.", "",
               "Updated weekly on Mondays at 07:00 Vietnam time. PR counts may lag behind GitHub's search index."]
+    if source_lines is not None:
+        lines += ["", *render_source_lines(source_lines).splitlines()]
     return "\n".join(lines)
+
+
+def render_source_lines(source_lines):
+    return "\n".join([
+        "## Source lines across selected public projects", "",
+        f"**{sum(source_lines.values()):,} non-blank source lines** across "
+        f"**{len(source_lines)} projects**.", "",
+        "Counts include comments, exclude known vendor and generated paths, and describe "
+        "repository contents, not individual authorship.",
+        "[How this is measured](verification/profile/README.md#public-source-lines).",
+    ])
 
 
 def replace_stats(text, body):
@@ -91,7 +104,10 @@ def replace_stats(text, body):
 def main():
     original = README.read_text(encoding="utf-8")
     languages, merged = collect()
-    updated = replace_stats(original, render(languages, merged))
+    import profile_loc
+
+    source_lines = profile_loc.collect(api)
+    updated = replace_stats(original, render(languages, merged, source_lines))
     if sum(languages.values()):
         CHART.parent.mkdir(parents=True, exist_ok=True)
         CHART.write_text(chart(languages), encoding="utf-8")
