@@ -29,6 +29,10 @@ I donated to the [Python Software Foundation](https://www.python.org/psf/donatio
 
 <a href="https://www.python.org/psf/donations/"><img src="assets/psf-donor.png" alt="I donated to the Python Software Foundation!" width="180"></a>
 
+I also donated to [freeCodeCamp](https://www.freecodecamp.org/donate/).
+
+<a href="https://www.freecodecamp.org/altsun"><img src="assets/freecodecamp-supporter.svg" alt="freeCodeCamp Supporter — Donated to the community" width="260"></a>
+
 <!-- STATS:START -->
 ## 🤝 Open Source Contributions
 

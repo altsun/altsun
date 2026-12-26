@@ -1,4 +1,6 @@
 import importlib.util
+import hashlib
+import json
 import itertools
 import re
 import struct
@@ -65,6 +67,62 @@ class ProfileContract(unittest.TestCase):
         data = (ROOT / badge).read_bytes()
         self.assertEqual(data[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
         self.assertEqual(struct.unpack(">II", data[16:24]), (1080, 1080))
+
+    def test_freecodecamp_supporter_badge(self):
+        en = (ROOT / "README.md").read_text(encoding="utf-8")
+        vi = (ROOT / "README.vi.md").read_text(encoding="utf-8")
+        badge = "assets/freecodecamp-supporter.svg"
+        profile = "https://www.freecodecamp.org/altsun"
+        claims = (
+            "I also donated to [freeCodeCamp](https://www.freecodecamp.org/donate/).",
+            "Mình cũng đã quyên góp cho [freeCodeCamp](https://www.freecodecamp.org/donate/).",
+        )
+
+        def verify_pair(english, vietnamese):
+            for page, claim, heading in zip((english, vietnamese), claims, ("## Community", "## Cộng đồng")):
+                self.assertEqual(page.count(claim), 1)
+                self.assertEqual(page.count(f'src="{badge}"'), 1)
+                self.assertRegex(page, rf'<a href="{re.escape(profile)}"><img src="{re.escape(badge)}" alt="freeCodeCamp Supporter [^"]+" width="260"></a>')
+                self.assertGreater(page.index(claim), page.index(heading))
+                self.assertNotIn("freeCodeCamp membership", page)
+            self.assertLess(english.index(badge), english.index(stats.START))
+
+        # Independent 16-state contract: both locale claims, correct asset, correct source link.
+        for en_claim, vi_claim, asset, link in itertools.product((False, True), repeat=4):
+            english = en if en_claim else en.replace(claims[0], "I am a freeCodeCamp member.")
+            vietnamese = vi if vi_claim else vi.replace(claims[1], "Mình là thành viên freeCodeCamp.")
+            if not asset:
+                vietnamese = vietnamese.replace(badge, "assets/missing.png")
+            if not link:
+                english = english.replace(profile, "https://www.freecodecamp.org/")
+            if all((en_claim, vi_claim, asset, link)):
+                verify_pair(english, vietnamese)
+            else:
+                with self.assertRaises(AssertionError):
+                    verify_pair(english, vietnamese)
+
+        # Original vector geometry from the user-provided HTML, with only the
+        # theme color resolved to the freeCodeCamp navy. No external reference.
+        ns = "{http://www.w3.org/2000/svg}"
+        root = ET.fromstring((ROOT / badge).read_text(encoding="utf-8"))
+        self.assertEqual(root.tag, ns + "svg")
+        self.assertEqual(root.get("viewBox"), "0 0 283 127")
+        self.assertEqual(root.findtext(ns + "title"), "freeCodeCamp Supporter")
+        self.assertEqual(root.findtext(ns + "desc"), "Donated to the community")
+        self.assertEqual([n.text for n in root.iter(ns + "text")],
+                         ["Supporter", "Donated to the", "community"])
+        symbol = root.find(ns + "svg")
+        self.assertEqual(symbol.get("viewBox"), "0 0 560 560")
+        self.assertEqual(len(symbol), 74)
+        self.assertTrue(all(n.tag in (ns + "path", ns + "circle") for n in symbol))
+        shapes = [[n.tag.removeprefix(ns), sorted(n.attrib.items())] for n in symbol]
+        geometry = hashlib.sha256(json.dumps(shapes, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+        self.assertEqual(geometry, "4175ed6181bff4d0fb7ce60521eb42963906f97d0521a0a430090f39c5c2512d")
+        for part in root.iter():
+            self.assertIn(part.tag, {ns + t for t in ("svg", "title", "desc", "rect", "g", "text", "path", "circle")})
+            for key, value in part.attrib.items():
+                self.assertFalse("href" in key or key.lower().startswith("on") or key == "style")
+                self.assertFalse("url(" in value or "http:" in value or "https:" in value or "var(" in value)
 
     def assert_partition(self, original, result):
         # Independent regex-based oracle for the updater's split-based rewrite.
