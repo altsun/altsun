@@ -104,3 +104,22 @@ Manga Translator fork inclusion receipt (2026-12-21 ICT): the public
 has **39,991** non-blank source lines. The combined displayed receipt pairs it
 with the seven snapshots above. This does not measure changes versus upstream
 or lines individually authored by altsun.
+
+**freeCodeCamp supporter badge (L1).** Reconstructed from the user's saved
+freeCodeCamp profile HTML, not the screenshot. The original inline 560×560
+SVG was isolated immediately before the `Supporter` / `Donated to the community`
+description (original SVG SHA-256
+`a63e7c067f32cc5e00020fffb09688e8fc5e7ee2abad64abe7023c38f32ec957`).
+All 74 vector shapes are preserved, with only the CSS primary color resolved
+to the navy palette and the exact source text composed into a self-contained
+283×127 SVG card. The private saved HTML, other profile details, payment
+information and donation amount are not published. Both localized Community
+sections link to the donation page and the owner's freeCodeCamp profile.
+The independent 16-state presence/link/claim oracle accepts only the all-correct
+bilingual state; 15 malformed states are rejected. The passive SVG check
+validates the complete 74-shape canonical geometry digest
+`4175ed6181bff4d0fb7ce60521eb42963906f97d0521a0a430090f39c5c2512d`,
+source labels and the absence of external/executable elements. Weekly stats
+partition tests ensure the refresh cannot overwrite the badges. This verifies
+the bounded documentation/asset contract, not a donation amount or GitHub's
+renderer.
