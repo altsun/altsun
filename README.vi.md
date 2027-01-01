@@ -6,6 +6,13 @@
 
 Mình bắt đầu bằng các script AutoCAD để bớt thao tác lặp. Dự án đã thay đổi, nhưng mục tiêu vẫn vậy: làm công cụ có ích và giúp người khác dễ kiểm chứng cách nó hoạt động. Mình làm backend với Java và Spring Boot; các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.
 
+## Đội ngũ AI
+
+Các cộng sự AI hỗ trợ dự án của mình (không phải nhân viên con người):
+
+- **Mana (ChatGPT Dot)** — điều phối dự án, review và kiểm chứng, phát hành.
+- **Clare (OpenClaw)** — hỗ trợ phát triển cục bộ, tự động hóa và tích hợp.
+
 ## Dự án nổi bật
 
 ### [Agent Ops](https://github.com/altsun/agent-ops) · Công cụ cho tác nhân lập trình

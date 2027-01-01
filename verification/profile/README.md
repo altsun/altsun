@@ -42,6 +42,29 @@ pass their expected decisions. The oracle comes from the two independent
 locale requirements. This verifies the specified strings and paths, not
 arbitrary paraphrases, GitHub rendering, or anyone's account status.
 
+**AI team (L1 documentation-only).** Both locale pages introduce Mana (ChatGPT
+Dot) and Clare (OpenClaw) as AI collaborators rather than human employees,
+with the specified distinct roles before Projects and outside the generated
+statistics partition. The existing updater and workflow are unchanged. The
+literal bilingual contract is specified independently of the updater; all
+64 combinations of correct/incorrect English role, Vietnamese role, English
+heading, Vietnamese heading, uniqueness and permanent placement are checked
+against the all-correct requirement. Exactly one is accepted (FP/FN = 0/0
+in this finite domain); all 63 malformed cases are rejected. Four actual
+synthetic statistics rewrites (two newline styles, two contribution counts)
+retain the exact team section, validate the independent partition oracle and
+are idempotent; eight injected row-removal negatives are detected. The prior
+24 rewrite cases and all existing regressions also pass.
+
+Run `python -m unittest discover -s tests -v` and
+`python -O -m unittest discover -s tests -v`. Windows Python 3.12.0 and
+WSL Linux Python 3.10.12: 18/18 tests in each mode, exit 0 (no skipped tests).
+No live API, credentials, refresh, or hosted CI was run. This is exhaustive
+only within the stated bounded documentation model, not a proof of arbitrary
+translation wording, live GitHub Markdown rendering, or any employment
+relationship. No application/UI behavior changed; browser screenshot evidence
+is not applicable to this Markdown profile content update.
+
 ## Public source lines
 
 The weekly job counts non-blank physical lines (LF, CRLF or CR), including comments, on the
