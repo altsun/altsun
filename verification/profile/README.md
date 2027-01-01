@@ -65,6 +65,37 @@ translation wording, live GitHub Markdown rendering, or any employment
 relationship. No application/UI behavior changed; browser screenshot evidence
 is not applicable to this Markdown profile content update.
 
+**Manga Translator project entry (L1 documentation-only).** Both locale
+pages list the maintained [Manga Translator fork](https://github.com/altsun/manga-translator)
+immediately after Manga Reader, with its OCR, translation, typesetting and
+image-export scope. The public upstream relationship and default `fork-main`
+were checked; the feature description is grounded in the [fork README at
+b948b22](https://github.com/altsun/manga-translator/blob/b948b22c5d5fd342b97a221f821251e1ebe130db/README.md).
+The pre-existing source-line fork count, generated statistics, AI team,
+other profile text, updater, and workflows are not changed by this patch.
+
+The literal bilingual membership oracle checks four presence states: one
+accepted, three rejected, FP/FN 0/0. Eight additional synthetic corruptions
+(wrong ownership wording, upstream instead of fork link, duplicate entry,
+and misplaced entry for each locale) are rejected. The actual statistics
+updater preserves the exact permanent entry and is idempotent in four
+synthetic LF/CRLF and contribution-count rewrites; four injected removal
+negatives fail the independent partition oracle. Prior regression controls
+remain unchanged. Run:
+
+```sh
+python -B -m unittest discover -s tests -v
+python -B -O -m unittest discover -s tests -v
+```
+
+Windows Python 3.12.0 and WSL Linux Python 3.10.12: 19/19 tests passed in
+each mode (exit 0, no skips). This is a bounded literal documentation and
+synthetic refresh check, not a proof of translations, live GitHub rendering,
+feature operation, ownership of upstream code, or a real weekly refresh.
+The public source metadata and README were read for factual attribution.
+No application UI, hosted CI, dependency installation, live refresh or
+network/provider access by the verifier took place.
+
 ## Public source lines
 
 The weekly job counts non-blank physical lines (LF, CRLF or CR), including comments, on the
