@@ -27,6 +27,10 @@ Soạn CV bằng tiếng Việt hoặc tiếng Anh, xem trước ngắt trang v�
 
 Ứng dụng đọc truyện có thể tự triển khai, dùng Google Drive để lưu trữ và có giao diện Anh–Việt. Repo chỉ chứa mã nguồn và ảnh minh họa mẫu, không kèm kho truyện.
 
+### [Manga Translator](https://github.com/altsun/manga-translator) · Dịch truyện tranh trên trình duyệt
+
+Một bản fork được duy trì để nhận dạng chữ (OCR) trong ảnh truyện tranh, dịch và dàn chữ bản dịch trước khi xuất ảnh.
+
 **Những dự án đầu tiên:** [My-Lisps](https://github.com/altsun/My-Lisps) là bộ hàm AutoLISP cho AutoCAD. [Vietnamese Unicode Converter](https://github.com/altsun/Vietnamese-Unicode-Converter) chuyển ký tự tiếng Việt thành chuỗi mã Unicode để dùng trong script và công cụ.
 
 ## Cộng đồng

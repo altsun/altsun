@@ -28,6 +28,9 @@ Edit your résumé in Vietnamese or English, preview page breaks, and export an 
 ### [Manga Reader](https://github.com/altsun/manga-reader) · Bring your own library
 A self-hosted reader with Google Drive storage and a Vietnamese–English interface. The repo ships source code and original demo images, not a manga library.
 
+### [Manga Translator](https://github.com/altsun/manga-translator) · Browser-based manga translation
+A maintained fork for recognizing text in manga images (OCR), translating it, and typesetting the translation before exporting images.
+
 **Where it started:** [My-Lisps](https://github.com/altsun/My-Lisps) is a collection of AutoLISP routines for AutoCAD. [Vietnamese Unicode Converter](https://github.com/altsun/Vietnamese-Unicode-Converter) turns Vietnamese characters into Unicode escapes for scripts and tools.
 
 ## Community

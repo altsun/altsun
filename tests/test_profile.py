@@ -208,6 +208,84 @@ class ProfileContract(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.assert_partition(source, corrupted)
 
+    def test_manga_translator_bilingual_project(self):
+        en, vi = ((ROOT / name).read_text(encoding="utf-8")
+                  for name in ("README.md", "README.vi.md"))
+        link = "https://github.com/altsun/manga-translator"
+        headings = ("## Projects", "## Dự án nổi bật")
+        titles = (
+            f"### [Manga Translator]({link}) · Browser-based manga translation",
+            f"### [Manga Translator]({link}) · Dịch truyện tranh trên trình duyệt",
+        )
+        descriptions = (
+            "A maintained fork for recognizing text in manga images (OCR), translating it, and typesetting the translation before exporting images.",
+            "Một bản fork được duy trì để nhận dạng chữ (OCR) trong ảnh truyện tranh, dịch và dàn chữ bản dịch trước khi xuất ảnh.",
+        )
+        endings = ("**Where it started:**", "**Những dự án đầu tiên:**")
+        blocks = (titles[0] + "\n" + descriptions[0] + "\n\n",
+                  titles[1] + "\n\n" + descriptions[1] + "\n\n")
+
+        def verify(english, vietnamese):
+            for page, heading, title, description, ending, block in zip(
+                (english, vietnamese), headings, titles, descriptions, endings, blocks
+            ):
+                # Generated stats may already link to this fork; count only
+                # permanent text and require its unique project entry.
+                permanent = page.split(stats.START, 1)[0] + (
+                    page.split(stats.END, 1)[1] if stats.END in page else ""
+                )
+                self.assertEqual(permanent.count(f"]({link})"), 1)
+                projects = permanent.split(heading, 1)[1].split(ending, 1)[0]
+                project_headings = re.findall(r"^### .+$", projects, re.M)
+                readers = [line for line in project_headings
+                           if "](https://github.com/altsun/manga-reader)" in line]
+                self.assertEqual(len(readers), 1)
+                previous = project_headings.index(readers[0])
+                self.assertEqual(project_headings[previous + 1:previous + 2], [title])
+                self.assertIn(block, projects)
+                self.assertEqual(permanent.count(description), 1)
+
+        # Independent truth table: both locale entries must be present.
+        admitted = fp = fn = 0
+        for en_present, vi_present in itertools.product((False, True), repeat=2):
+            try:
+                verify(en if en_present else en.replace(blocks[0], ""),
+                       vi if vi_present else vi.replace(blocks[1], ""))
+                actual = True
+            except (AssertionError, IndexError, ValueError):
+                actual = False
+            expected = en_present and vi_present
+            admitted += actual
+            fp += actual and not expected
+            fn += expected and not actual
+        self.assertEqual((admitted, fp, fn), (1, 0, 0))
+
+        # Literal ownership, link, uniqueness and placement controls in both locales.
+        for i in range(2):
+            page = (en, vi)[i]
+            for bad in (
+                page.replace(descriptions[i], "Original project by me.", 1),
+                page.replace(titles[i], titles[i].replace(link, "https://github.com/vukidrock/manga-translator"), 1),
+                page + blocks[i],
+                page.replace(blocks[i], "", 1) + blocks[i],
+            ):
+                self.assertNotEqual(page, bad)
+                with self.assertRaises((AssertionError, IndexError, ValueError)):
+                    verify(bad, vi) if i == 0 else verify(en, bad)
+
+        # Actual synthetic refresh keeps the permanent project entry unchanged.
+        for eol, count in itertools.product(("\n", "\r\n"), (0, 1000)):
+            source = en.replace("\n", eol)
+            updated = stats.replace_stats(source, stats.render({"Python": 5}, count))
+            self.assert_partition(source, updated)
+            self.assertNotEqual(source, updated)
+            verify(updated.replace("\r\n", "\n"), vi)
+            self.assertEqual(stats.replace_stats(updated, stats.render({"Python": 5}, count)), updated)
+            removed = updated.replace(blocks[0].replace("\n", eol), "", 1)
+            self.assertNotEqual(removed, updated)
+            with self.assertRaises(AssertionError):
+                self.assert_partition(source, removed)
+
     def assert_partition(self, original, result):
         # Independent regex-based oracle for the updater's split-based rewrite.
         pattern = re.compile(
