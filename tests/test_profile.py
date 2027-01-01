@@ -124,6 +124,90 @@ class ProfileContract(unittest.TestCase):
                 self.assertFalse("href" in key or key.lower().startswith("on") or key == "style")
                 self.assertFalse("url(" in value or "http:" in value or "https:" in value or "var(" in value)
 
+
+    def test_ai_team_bilingual_contract(self):
+        en = (ROOT / "README.md").read_text(encoding="utf-8")
+        vi = (ROOT / "README.vi.md").read_text(encoding="utf-8")
+        headings = ("## AI team", "## Đội ngũ AI")
+        projects = ("## Projects", "## Dự án nổi bật")
+        descriptions = (
+            "AI collaborators supporting my projects (not human employees):",
+            "Các cộng sự AI hỗ trợ dự án của mình (không phải nhân viên con người):",
+        )
+        rows = (
+            (
+                "- **Mana (ChatGPT Dot)** — project coordination, review and verification, and releases.",
+                "- **Clare (OpenClaw)** — local development, automation, and integration support.",
+            ),
+            (
+                "- **Mana (ChatGPT Dot)** — điều phối dự án, review và kiểm chứng, phát hành.",
+                "- **Clare (OpenClaw)** — hỗ trợ phát triển cục bộ, tự động hóa và tích hợp.",
+            ),
+        )
+
+        def verify_pair(english, vietnamese):
+            for page, heading, project, description, expected in zip(
+                (english, vietnamese), headings, projects, descriptions, rows
+            ):
+                self.assertEqual(page.count(heading), 1)
+                self.assertEqual(page.count(project), 1)
+                section = page.split(heading, 1)[1].split("\n## ", 1)[0]
+                self.assertLess(page.index(heading), page.index(project))
+                self.assertEqual(section.strip().splitlines(),
+                                 [description, "", *expected])
+                for name in ("Mana", "Clare"):
+                    self.assertEqual(len(re.findall(rf"\b{name}\b", page)), 1)
+            self.assertLess(english.index(headings[0]), english.index(stats.START))
+            self.assertNotIn(stats.START, vietnamese)
+            self.assertNotIn(stats.END, vietnamese)
+
+        verify_pair(en, vi)
+        # The expected correct state is separately specified: both roles,
+        # both AI-team headings, unique agent names and permanent ownership.
+        section = en[en.index(headings[0]):en.index(projects[0])]
+        fp = fn = admitted = 0
+        for state in itertools.product((False, True), repeat=6):
+            en_role, vi_role, en_heading, vi_heading, unique, permanent = state
+            english, vietnamese = en, vi
+            if not permanent:
+                english = english.replace(section, "", 1).replace(
+                    stats.START, stats.START + "\n" + section, 1)
+            if not en_role:
+                english = english.replace(rows[0][0], "- **Mana (ChatGPT Dot)** — human employee.", 1)
+            if not vi_role:
+                vietnamese = vietnamese.replace(rows[1][1], "- **Clare (OpenClaw)** — nhân viên.", 1)
+            if not en_heading:
+                english = english.replace(headings[0], "## Team", 1)
+            if not vi_heading:
+                vietnamese = vietnamese.replace(headings[1], "## Team", 1)
+            if not unique:
+                english += "\nMana\n"
+            try:
+                verify_pair(english, vietnamese)
+                actual = True
+            except AssertionError:
+                actual = False
+            expected = all(state)
+            admitted += actual
+            fp += actual and not expected
+            fn += expected and not actual
+        self.assertEqual((admitted, fp, fn), (1, 0, 0))
+
+        # Exercise the actual updater with synthetic new statistics, not a real API.
+        for eol, count in itertools.product(("\n", "\r\n"), (0, 1000)):
+            source = en.replace("\n", eol)
+            updated = stats.replace_stats(source, stats.render({"Python": 5}, count))
+            self.assert_partition(source, updated)
+            self.assertNotEqual(source, updated)
+            self.assertIn(section.replace("\n", eol), updated)
+            verify_pair(updated.replace("\r\n", "\n"), vi)
+            self.assertEqual(stats.replace_stats(updated, stats.render({"Python": 5}, count)), updated)
+            for row in rows[0]:
+                corrupted = updated.replace(row, "", 1)
+                self.assertNotEqual(corrupted, updated)
+                with self.assertRaises(AssertionError):
+                    self.assert_partition(source, corrupted)
+
     def assert_partition(self, original, result):
         # Independent regex-based oracle for the updater's split-based rewrite.
         pattern = re.compile(

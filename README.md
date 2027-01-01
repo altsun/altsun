@@ -10,6 +10,13 @@ I started with AutoCAD scripts that took repetitive work off my plate. The proje
 
 [Projects](#projects) · [Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)
 
+## AI team
+
+AI collaborators supporting my projects (not human employees):
+
+- **Mana (ChatGPT Dot)** — project coordination, review and verification, and releases.
+- **Clare (OpenClaw)** — local development, automation, and integration support.
+
 ## Projects
 
 ### [Agent Ops](https://github.com/altsun/agent-ops) · Tooling for coding agents
