@@ -123,7 +123,16 @@ missing provision is not silent.
 
 ### Live GITHUB_TOKEN probe
 
-PENDING_PROBE_EVIDENCE
+The temporary probe workflow was run against commit `4b43358e33ccaeb7ae23564e48a8835b967518e8`
+on the PR branch (GitHub Actions run
+[53332988691](https://github.com/altsun/altsun/actions/runs/53332988691)).
+With only `permissions: contents: read`, the default `GITHUB_TOKEN` received
+**HTTP 403** from `GET /repos/altsun/altsun/traffic/views` using the same
+`X-GitHub-Api-Version: 2026-03-10` header. The probe printed only the status
+code and no response body or token. This confirms the documented permission
+requirement and why the collector must use the owner-provisioned
+`TRAFFIC_TOKEN`; the temporary probe workflow was removed from the final PR
+head.
 
 ## Verification evidence
 
