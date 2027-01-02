@@ -6,6 +6,8 @@
 
 Mình bắt đầu bằng các script AutoCAD để bớt thao tác lặp. Dự án đã thay đổi, nhưng mục tiêu vẫn vậy: làm công cụ có ích và giúp người khác dễ kiểm chứng cách nó hoạt động. Mình làm backend với Java và Spring Boot; các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.
 
+![Lượt xem hồ sơ](https://komarev.com/ghpvc/?username=altsun&label=L%C6%B0%E1%BB%A3t%20xem%20h%E1%BB%93%20s%C6%A1&color=0e75b6&style=flat)
+
 ## Đội ngũ AI
 
 Các cộng sự AI hỗ trợ dự án của mình (không phải nhân viên con người):

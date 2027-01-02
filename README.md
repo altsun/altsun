@@ -10,6 +10,8 @@ I started with AutoCAD scripts that took repetitive work off my plate. The proje
 
 [Projects](#projects) · [Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)
 
+![Profile views](https://komarev.com/ghpvc/?username=altsun&label=Profile%20views&color=0e75b6&style=flat)
+
 ## AI team
 
 AI collaborators supporting my projects (not human employees):
