@@ -62,24 +62,34 @@ from a small native collector:
    window/daily/totals payload so a metric change produces a new Camo URL. No
    API call is made when someone views a README, and badge fetches are not
    counted by GitHub Traffic API.
-6. `.github/workflows/update-traffic.yml` runs every 6 hours and on manual
-   dispatch, using the same concurrency group as the statistics updater. It
-   runs tests and the verification checker, calls the collector, commits only
-   changed files, and then fails the run if the dataset is stale (API failure or
-   older than 48 hours since the last persisted data update).
+6. `.github/workflows/update-traffic.yml` is the single serialized refresh
+   workflow: traffic runs every 6 hours, profile statistics run weekly and on
+   manual dispatch, and both are published through one PR-only publisher. It
+   runs tests and the verification checker, calls the collector, stages only
+   managed files, creates or fast-forward updates an `automation/profile-refresh`
+   branch, and opens/updates a PR for owner review and normal merge. It never
+   pushes `main`, force-pushes or auto-merges, and it fails the run if the
+   dataset is stale (API failure, missing credential with existing data, or
+   older than 48 hours since the last persisted data update). The old
+   `update-profile.yml` workflow was removed so two automation writers cannot
+   race on `README.md` or retrigger each other from bot commits.
 7. Credential split:
    - `secrets.TRAFFIC_TOKEN`: fine-grained personal access token limited to
      `altsun/altsun` with **Administration: read** (the documented permission
      for the Traffic API). It is used only by the collector.
-   - default `GITHUB_TOKEN` with `contents: write`: checkout/push only.
+   - default `GITHUB_TOKEN` with `contents: write` and `pull-requests: write`:
+     push only the automation branch and create/update its PR; never push
+     `main`, never bypass protection, never auto-merge.
    The docs do not make the workflow `GITHUB_TOKEN` sufficient for Traffic API;
    the workflow therefore does not fall back to it for traffic reads.
 
-On error (401/403/429/5xx, network failure, malformed payload, conflict), the
-collector keeps last-known-good daily/window values, sets `stale`, records only
-a sanitized code such as `http_403` or `malformed_response:count_mismatch`, and
+On error (401/403/429/5xx, network failure, malformed payload, conflict, or a
+missing credential when an existing dataset is present), the collector keeps
+last-known-good daily/window values, sets `stale`, records only a sanitized code
+such as `http_403`, `missing_token` or `malformed_response:count_mismatch`, and
 regenerates the badges from the unchanged values. README text marks the state
-stale. Repeated identical failures do not produce further file changes/commits;
+stale in both locales. Without a credential and without any existing dataset,
+the collector fails before writing a placeholder. Repeated identical failures do not produce further file changes/commits;
 a successful collection clears the stale state. Pre-collection tests and the
 verification checker accept a valid last-known-good stale dataset, a first-run
 stale placeholder with no window/last_success_at yet, and a valid dataset whose
@@ -133,8 +143,15 @@ caption without a fabricated start date and hides the since-tracking badge.
   the README's last-update timestamp is the persisted data-update time, not a
   guarantee that every viewer has fetched the newest image.
 - The scheduled workflow requires the owner to provision `TRAFFIC_TOKEN`.
-  Without it the collector exits before modifying data; the run fails visibly
-  and the previous badges remain served.
+  Without it, existing data is marked stale with values preserved and the run
+  fails visibly; a first-ever run exits before writing. The stale marker reaches
+  protected `main` only through a PR and normal merge. A PR created with the
+  repository `GITHUB_TOKEN` has its `pull_request` workflows held in an
+  approval-required state, so an owner must approve and merge; this workflow
+  intentionally does not auto-merge. The repository currently reports
+  `can_approve_pull_request_reviews=false`; if `gh pr create` is blocked, the
+  workflow fails after pushing the automation branch and prints a compare URL
+  for the owner to open the PR, without changing the setting or widening rights.
 - The implementation reads only repository views. Clones, cloners, referrers
   and paths were inspected for scope but are deliberately not collected or
   shown.
@@ -159,10 +176,19 @@ caption without a fabricated start date and hides the since-tracking badge.
 7. The public READMEs and SVGs never use a profile-page-view label/claim for
    repository traffic.
 
-## Follow-up
+## Follow-up and operational acceptance
 
-If the collector and verification approach proves reusable, open a separate
-`altsun/agent-ops` issue proposing a shared GitHub Traffic Analytics workflow
-(centralized collection, retention, cost guardrails, metric semantics and
-consumer distribution). Do not roll it out to other repositories until that
-issue has its own ADR and acceptance criteria.
+The reference implementation was the basis for `altsun/agent-ops#334`, which
+records the reusable data/metric/automation principles in Agent Ops. No shared
+centralized workflow is extracted while `altsun/altsun` is the only consumer;
+any second consumer needs its own opt-in credential, preview/apply/rollback and
+ownership review before rollout.
+
+Operational acceptance is separate from the offline implementation evidence:
+the repository currently has no configured branch protection/ruleset and no
+`TRAFFIC_TOKEN` secret. The workflow was changed not to push `main`; a local
+pre-receive control proves the publisher's only ref target is an automation
+branch. Live GitHub ruleset behavior, the protected-branch PR approval flow and
+a successful production collection with the real secret remain NOT RUN until
+the owner provisions the secret and any desired protection. Hosted checks and
+review must be fresh for the final PR HEAD.

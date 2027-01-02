@@ -14,7 +14,9 @@ first-party GitHub repository traffic badges.
 | File | Purpose |
 | --- | --- |
 | `scripts/update_traffic.py` | Standard-library collector, strict payload validator, idempotent UTC-day upsert, stale handling, atomic persistence and static SVG/README renderer. |
-| `.github/workflows/update-traffic.yml` | Runs every 6 hours and on manual dispatch; runs tests and `check.py`, calls the collector with `secrets.TRAFFIC_TOKEN`, commits only changed artifacts, then fails the run when the dataset is stale. |
+| `.github/workflows/update-traffic.yml` | Single serialized refresh workflow: traffic every 6 hours, weekly profile statistics, tests plus `check.py`, then a PR-only publisher. It never pushes `main`, never auto-merges, and fails the run when the traffic dataset is stale. |
+| `scripts/publish_profile_update.py` | Validates that only managed profile outputs changed, refuses stale/unmanaged/ownership/race conditions, pushes only `automation/profile-refresh*` fast-forward refs and creates/updates the PR. |
+| `tests/test_publish_profile_update.py` | Synthetic Git remote tests for no-op, PR creation/update, protected `main` negative control, existing PR reuse, stale base race, ownership/scope rejection, plus static workflow contract checks. |
 | `data/github-traffic.json` | Persisted provenance, source window, UTC daily view aggregates, totals and collection status. |
 | `assets/traffic/{en,vi}/*.svg` | Six static, passive SVG badges (three metrics × two locales), hosted in this repository. |
 | `README.md`, `README.vi.md` | Permanent `TRAFFIC` block replacing the Komarev badge; localized alt text, captions, source link and last-update timestamp. |
@@ -115,11 +117,31 @@ Owner action required once in `altsun/altsun`:
 3. Add it as an Actions repository secret named `TRAFFIC_TOKEN`.
 4. Do not put the token in a file, issue, PR body, workflow literal or log.
 
-The workflow uses `TRAFFIC_TOKEN` only in the collect step. Checkout/push uses
-the default `GITHUB_TOKEN` with top-level `contents: write`. Without
-`TRAFFIC_TOKEN`, the collector exits with status 2 before changing any data; the
-previous last-known-good badges remain. The workflow run is visibly failed so the
-missing provision is not silent.
+The workflow uses `TRAFFIC_TOKEN` only in the collect step. The default
+`GITHUB_TOKEN` has `contents: write` to push only the automation branch and
+`pull-requests: write` to create or update the refresh PR; it does not push
+`main`. Without `TRAFFIC_TOKEN`, an existing dataset is marked stale with the
+sanitized error `missing_token` while its window/daily/totals remain
+last-known-good, and the workflow exits as a failed configuration run. A first
+collection with no dataset exits with status 2 before writing a placeholder.
+After the owner provisions the secret, the next scheduled or manual run can
+recover. The workflow never falls back to `GITHUB_TOKEN` for the Traffic API.
+
+A PR created with the repository `GITHUB_TOKEN` produces `pull_request` workflow
+runs in an approval-required state on GitHub; the owner must approve those runs
+and merge with a normal merge commit. The refresh workflow does not auto-merge,
+force-push, bypass branch protection or widen its token to obtain push rights
+to `main`.
+
+At the time of writing, GitHub reports
+`GET /repos/altsun/altsun/actions/permissions/workflow` as
+`{"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}`.
+That repository setting blocks `GITHUB_TOKEN` from creating or approving pull
+requests; this change does not alter the setting. If `gh pr create` fails for
+that reason, the publisher has already pushed only the automation branch and
+reports a compare URL for the owner to open the PR manually. A subsequent run
+with no open PR and the same branch contents reports `BRANCH_CURRENT` and the
+same compare URL instead of creating duplicate branches.
 
 ### Live GITHUB_TOKEN probe
 
@@ -266,12 +288,26 @@ GitHub response, filesystem failure or reviewer interpretation is covered.
 - **Performed:** live probe of the default Actions `GITHUB_TOKEN` against the
   Traffic endpoint (see probe section above).
 - **Not performed (requires provisioning):** a successful scheduled/manual
-  workflow run using `secrets.TRAFFIC_TOKEN`, because the repository has no such
-  secret at the time of writing. This is the known owner action / merge-time
-  operational prerequisite. No claim is made that scheduled collection already
-  ran in GitHub Actions.
+  workflow run using `secrets.TRAFFIC_TOKEN`. Re-checked on 2027-01-03
+  (Asia/Saigon): `GET /repos/altsun/altsun/actions/secrets` returned
+  `{"total_count":0,"secrets":[]}`; no `update-traffic.yml` run existed yet.
+  This is the known owner action / merge-time operational prerequisite. No
+  claim is made that scheduled collection already ran in GitHub Actions.
 
-### 6. Windows / Linux regression
+### 6. Operational acceptance controls
+
+Implementation acceptance is kept separate from the operational state below.
+
+| Acceptance item | Evidence at this revision | Status |
+| --- | --- | --- |
+| Automation compatible with branch protection that blocks direct `main` pushes | No workflow `git push`; the publisher accepts only `automation/profile-refresh*` refs; `test_protected_main_rejects_direct_push_and_accepts_automation_branch` proves a local pre-receive hook rejects a direct `main` push while the automation branch succeeds. GitHub currently reports no rulesets (`[]`) and no classic protection (`404`); settings were not changed. | **PASS synthetic / NOT APPLICABLE live** — no live GitHub protection exists to observe. |
+| Traffic vs profile-statistics writer conflict | `update-profile.yml` removed; `update-traffic.yml` is the single serialized job with one concurrency group, no `push` trigger, and one publisher branch/PR. `test_single_serialized_pr_only_workflow_contract` checks the workflow text. | **PASS offline**; live concurrent scheduled runs NOT RUN. |
+| Missing `TRAFFIC_TOKEN` recovery | First-ever collection exits 2 before writing; existing data becomes `stale` with `missing_token` while window/daily/totals stay unchanged; a later successful collection clears stale. `test_network_and_missing_credential_behaviour`, `test_missing_credential_stales_existing_last_known_good_and_recovers`. | **PASS offline**; live secret provisioning remains an owner action. |
+| Expired token / 401, 403, 429 / 5xx / network failure | `test_http_statuses_mark_stale_and_keep_last_known_good`, `test_network_and_missing_credential_behaviour`, `test_recovery_clears_stale_and_repeated_failures_do_not_commit`. | **PASS offline**; live provider failures NOT RUN. |
+| Stale display in both locales | Stale API and missing-token tests assert the rendered `stale` marker in `README.md` and `README.vi.md`; the artifact checker accepts the valid stale last-known-good state. | **PASS artifact**; stale marker on protected `main` appears only after its refresh PR is merged. |
+| Last-known-good preservation and atomic recovery | Full unittest suite plus `check.py`: failure statuses retain window/daily/totals, interrupted writes leave no torn file, concurrent processes retain both observations. | **PASS offline**; real runner interruption NOT RUN. |
+
+### 7. Windows / Linux regression
 
 Tested exact commands:
 
@@ -287,10 +323,11 @@ python3 -B -m unittest discover -s tests -v
 python3 -B verification/traffic/check.py
 ```
 
-Results: Windows normal and `-O`: 44/44 unittest PASS and `check.py` PASS.
-WSL Linux: 44/44 unittest PASS and `check.py` PASS. No skips. Hosted Linux CI
-uses Python 3.12 and runs the same unittest and check commands via
-`.github/workflows/profile-checks.yml` (results are recorded on the PR).
+Results: Windows normal and `-O`: **63/63 unittest PASS** and `check.py` PASS.
+WSL Ubuntu-22.04 Linux Python 3.10.12: **63/63 unittest PASS** and `check.py`
+PASS. No skips. Hosted Linux CI uses Python 3.12 and runs the same unittest and
+check commands via `.github/workflows/profile-checks.yml` (results are recorded
+on the PR).
 
 ### Visible UI / screenshot evidence
 
@@ -310,17 +347,33 @@ practice (PR #11 recorded the same limitation for a Markdown badge change).
   one REST call per run (~4/day, ~120/month), far below the 5,000/hour API rate
   limit. Storage: one JSON dataset (~3 KB) and six SVGs (~4–5 KB total). No
   database, Pages, paid API, external counter or deployment.
-- The workflow shares concurrency group `profile-statistics` with the existing
-  weekly statistics updater and does not cancel in-progress runs. It stages only
-  `data/github-traffic.json`, `assets/traffic`, `README.md` and
-  `README.vi.md`.
-- If the API fails, last-known-good badges stay in place and the next run retries;
-  the run is marked failed after committing the stale marker. If the scheduled
-  job is disabled entirely, the README timestamp shows the age of the last data
+- Schedule: traffic every 6 hours at minute 23 UTC plus profile statistics on
+  Monday at 00:00 UTC and manual `workflow_dispatch`. Both writers now live in
+  one workflow with concurrency group `profile-refresh` (no cancellation), so
+  they cannot race each other on `README.md`. The removed `update-profile.yml`
+  no longer pushes directly to `main` or triggers from commits it creates.
+- The publisher stages only `data/github-traffic.json`, `assets/traffic/*.svg`,
+  `assets/languages.svg`, `README.md` and `README.vi.md`. It refuses unmanaged
+  paths, stale checkouts where `main` changed managed files during the run,
+  multiple automation PRs, non-bot or cross-repository PRs, and non-fast-forward
+  pushes, including an existing automation branch containing unmanaged paths.
+  It validates the existing branch scope, then creates or fast-forward updates
+  the fixed `automation/profile-refresh` branch (an unchanged branch reports
+  `BRANCH_CURRENT` and its compare URL instead of creating another branch) and
+  asks the owner to review and merge the PR. No direct push to `main`,
+  force-push or auto-merge is used.
+- If the API fails, last-known-good values remain in the dataset and badges; the
+  stale marker is rendered in both locales and published through the PR. The
+  workflow run fails after publishing. The stale marker becomes visible on
+  `main` only after the PR is merged, so branch protection with required review
+  means stale publication is intentionally reviewer-gated. If the scheduled job
+  is disabled entirely, the README timestamp shows the age of the last data
   update and no fabricated zero is shown.
-- Rollback: revert the change or restore the previous README blocks and badges;
-  the collector preserves last-known-good data on errors and never force-pushes.
-  Disabling the workflow stops collection without removing committed history.
+- Rollback: close the refresh PR, or revert a merged refresh with a normal
+  revert commit; preserve the last-known-good dataset/badges. The collector never
+  force-pushes. Disabling the workflow stops collection without removing
+  committed history. Existing automation branches are retained (Agent Ops Phase 1
+  cleanup remains read-only and separately authorized).
 - Post-merge cleanup follows the Agent Ops Phase 1 rule: this change creates no
   automatic branch/worktree deletion and no force-push. Candidate refs/worktrees
   are retained and reported rather than deleted.
@@ -336,6 +389,9 @@ practice (PR #11 recorded the same limitation for a Markdown badge change).
   controlled or proven here.
 - Historical traffic before the first successful snapshot: unavailable; never
   extrapolated or fabricated.
-- The live scheduled Actions path with `TRAFFIC_TOKEN` and live GitHub Markdown/
-  Camo rendering remain outside offline verification; the owner must provision
-  the secret and hosted CI/review evidence must be fresh for the final HEAD.
+- The live scheduled Actions path with `TRAFFIC_TOKEN`, live GitHub PR/check
+  approval behavior under branch protection, and live GitHub Markdown/Camo
+  rendering remain outside offline verification. The owner must provision the
+  secret; the synthetic protected-`main` pre-receive and PR publisher tests prove
+  only the local Git contract, not GitHub ruleset/runtime behavior. Hosted
+  CI/review evidence must be refreshed for the final HEAD.

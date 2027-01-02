@@ -1,45 +1,65 @@
-name: Update GitHub traffic badges
+name: Refresh profile statistics and traffic badges
 
 on:
   schedule:
+    # Traffic every 6 hours at minute 23 UTC.
     - cron: '23 */6 * * *'
+    # Profile statistics weekly on Monday at 00:00 UTC (07:00 Vietnam time).
+    - cron: '0 0 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
-  group: profile-statistics
+  group: profile-refresh
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Configure git identity for the automation branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Test profile and traffic updater
+        id: tests
         run: python -B -m unittest discover -s tests -v
       - name: Verify traffic invariants
+        id: check
         run: python -B verification/traffic/check.py
       - name: Collect first-party GitHub traffic
+        id: collect
+        continue-on-error: true
         env:
           TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
         run: python -B scripts/update_traffic.py
-      - name: Commit changed data, badges and profile pages
-        run: |
-          git add data/github-traffic.json assets/traffic README.md README.vi.md
-          if git diff --cached --quiet; then
-            echo "No traffic changes to commit."
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'docs: refresh repository traffic badges'
-          git push
+      - name: Refresh weekly profile statistics
+        id: stats
+        if: >-
+          always() && steps.tests.outcome == 'success' && steps.check.outcome == 'success' &&
+          (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * 1')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -B scripts/update_stats.py
+      - name: Publish changes through a pull request
+        id: publish
+        if: >-
+          always() && steps.tests.outcome == 'success' && steps.check.outcome == 'success' &&
+          steps.collect.outcome != 'skipped' && steps.stats.outcome != 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -B scripts/publish_profile_update.py
       - name: Fail when the latest traffic collection is stale
         if: always()
         run: python -B scripts/update_traffic.py --require-fresh
