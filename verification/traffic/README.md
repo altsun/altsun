@@ -189,7 +189,12 @@ Preflight checks deliberately accept a structurally valid last-known-good
 since-tracking badge) so a later collection can recover; freshness is enforced
 only by the post-collection `--require-fresh` step. The regression
 `test_stale_and_incomplete_last_known_good_artifacts_pass_preflight` covers all
-three states (see resolved review findings on PR #13).
+three states, including executing the real checker CLI (`main(["--root", ...])`)
+on the empty first-run placeholder so preflight cannot crash before collection
+(see resolved review findings on PR #13). A zero-value API window with no UTC
+daily history renders a source-linked caption without a `None` date and hides
+the since-tracking badge; `test_zero_value_empty_window_has_no_none_caption`
+covers that state.
 
 ### 2. API contract verification
 
@@ -282,8 +287,8 @@ python3 -B -m unittest discover -s tests -v
 python3 -B verification/traffic/check.py
 ```
 
-Results: Windows normal and `-O`: 43/43 unittest PASS and `check.py` PASS.
-WSL Linux: 43/43 unittest PASS and `check.py` PASS. No skips. Hosted Linux CI
+Results: Windows normal and `-O`: 44/44 unittest PASS and `check.py` PASS.
+WSL Linux: 44/44 unittest PASS and `check.py` PASS. No skips. Hosted Linux CI
 uses Python 3.12 and runs the same unittest and check commands via
 `.github/workflows/profile-checks.yml` (results are recorded on the PR).
 

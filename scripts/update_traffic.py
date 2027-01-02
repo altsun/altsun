@@ -678,6 +678,7 @@ def render_readme_block(dataset: dict, locale: str) -> str:
 
     status = collection["status"]
     last_success = collection.get("last_success_at")
+    has_history = totals["observed_days"] > 0 and totals.get("tracking_started") is not None
     if locale == "en":
         if window is None:
             caption = (
@@ -686,13 +687,21 @@ def render_readme_block(dataset: dict, locale: str) -> str:
                 f"[method and limits]({CAPTION_LINK})."
             )
         else:
+            if has_history:
+                history_text = (
+                    "Since-tracking views sum observed UTC daily views from "
+                    f"{totals['tracking_started']} onward (missing days are unknown, never zero; "
+                    "the badge is hidden while gaps exist). "
+                )
+            else:
+                history_text = (
+                    "No UTC daily history has been observed yet, so the since-tracking badge is not shown. "
+                )
             caption = (
                 f"GitHub **repository** traffic for [altsun/altsun]({REPO_LINK}) — page views of the "
                 "repository, not the github.com/altsun profile page. The 14-day values come from the "
                 "latest successful Traffic API window; unique visitors are GitHub's deduplicated count "
-                "for that window and cannot be added across days. Since-tracking views sum observed UTC "
-                f"daily views from {totals['tracking_started']} onward (missing days are unknown, never "
-                f"zero; the badge is hidden while gaps exist). Last successful data update: "
+                f"for that window and cannot be added across days. {history_text}Last successful data update: "
                 f"**{display_utc(last_success)}**; source: [GitHub REST Traffic API]({DOCS_LINK}); "
                 f"[method and limits]({CAPTION_LINK})."
             )
@@ -709,13 +718,21 @@ def render_readme_block(dataset: dict, locale: str) -> str:
                 f"[phương pháp và giới hạn]({CAPTION_LINK})."
             )
         else:
+            if has_history:
+                history_text = (
+                    "Lượt xem từ khi theo dõi là tổng các "
+                    f"ngày UTC đã quan sát từ {totals['tracking_started']} (ngày thiếu được coi là chưa biết, "
+                    "không bao giờ là 0; badge bị ẩn khi còn khoảng trống). "
+                )
+            else:
+                history_text = (
+                    "Chưa quan sát được ngày UTC nào nên badge từ khi theo dõi chưa được hiển thị. "
+                )
             caption = (
                 f"**Lưu lượng repository** GitHub của [altsun/altsun]({REPO_LINK}) — lượt xem trang "
                 "repository, không phải lượt xem trang hồ sơ github.com/altsun. Số liệu 14 ngày lấy từ "
                 "cửa sổ GitHub Traffic API thành công gần nhất; số khách truy cập duy nhất do GitHub khử "
-                "trùng lặp cho cửa sổ đó và không cộng dồn theo ngày. Lượt xem từ khi theo dõi là tổng các "
-                f"ngày UTC đã quan sát từ {totals['tracking_started']} (ngày thiếu được coi là chưa biết, "
-                "không bao giờ là 0; badge bị ẩn khi còn khoảng trống). Cập nhật dữ liệu thành công gần "
+                f"trùng lặp cho cửa sổ đó và không cộng dồn theo ngày. {history_text}Cập nhật dữ liệu thành công gần "
                 f"nhất: **{display_utc(last_success)}**; nguồn: [GitHub REST Traffic API]({DOCS_LINK}); "
                 f"[phương pháp và giới hạn]({CAPTION_LINK})."
             )

@@ -15,6 +15,7 @@ GitHub API and never uses live credentials.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import datetime as dt
 import hashlib
@@ -663,18 +664,35 @@ def mutation_controls():
     return results
 
 
-def main():
-    print(f"Repository root: {ROOT}")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Verify first-party traffic badges")
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=ROOT,
+        help="repository root whose committed traffic artifacts are verified",
+    )
+    args = parser.parse_args(argv)
+    target_root = Path(args.root).resolve()
+    print(f"Implementation root: {ROOT}")
+    print(f"Artifact root: {target_root}")
     model = bounded_model_check()
     noop = newer_same_value_noop_control()
     conflict = same_timestamp_conflict_control()
     mutations = mutation_controls()
     print("[4] committed artifacts")
-    dataset, expected_values = verify_actual_artifacts(ROOT)
+    dataset, expected_values = verify_actual_artifacts(target_root)
+    window = dataset.get("window")
+    if window is None:
+        window_text = "none (no successful collection yet)"
+    else:
+        window_text = f"{window['start']}..{window['end']} ({window['days']} observed day(s))"
+    svg_root = target_root / "assets" / "traffic"
+    svg_count = len(list(svg_root.rglob("*.svg"))) if svg_root.exists() else 0
     print(
-        f"    dataset valid (status={dataset['collection']['status']}); window={dataset['window']['start']}..{dataset['window']['end']}; "
+        f"    dataset valid (status={dataset['collection']['status']}); window={window_text}; "
         f"views_14d={expected_values['views_14d']}; unique_14d={expected_values['unique_14d']}; "
-        f"views_since_tracking={expected_values['since_tracking']}; both READMEs and 6 SVGs match"
+        f"views_since_tracking={expected_values['since_tracking']}; both READMEs and {svg_count} SVG(s) match"
     )
     controls = negative_artifact_controls(dataset, expected_values)
     summary = {

@@ -85,7 +85,9 @@ verification checker accept a valid last-known-good stale dataset, a first-run
 stale placeholder with no window/last_success_at yet, and a valid dataset whose
 since-tracking badge is hidden by missing days; freshness is enforced only by
 the post-collection `--require-fresh` step so collection can resume and recover
-after an outage.
+after an outage. The checker CLI accepts the no-history placeholder as well as
+stale/gap states; a zero-value window with no daily history shows a source-linked
+caption without a fabricated start date and hides the since-tracking badge.
 
 ## Alternatives considered
 

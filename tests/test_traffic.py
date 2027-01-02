@@ -652,6 +652,8 @@ class ReadmeAndBadgeContractTests(unittest.TestCase):
             self.assertIsNone(empty["collection"]["last_success_at"])
             self.assertEqual(empty["collection"]["status"], "stale")
             traffic_check.verify_actual_artifacts(root)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(traffic_check.main(["--root", str(root)]), 0)
             recovered = collect(root, good, "2027-01-06T00:05:00Z")
             self.assertFalse(recovered["failed"])
             self.assertEqual(
@@ -693,6 +695,26 @@ class ReadmeAndBadgeContractTests(unittest.TestCase):
                 )[1].split(traffic.END, 1)[0]
                 self.assertNotIn("repo-views-since-tracking.svg", block)
                 self.assertIn("repo-views-14d.svg", block)
+
+    def test_zero_value_empty_window_has_no_none_caption(self):
+        payload = {"count": 0, "uniques": 0, "views": []}
+        with tempfile.TemporaryDirectory() as folder:
+            root = make_root(folder)
+            collect(root, payload, "2027-01-02T00:05:00Z")
+            dataset = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            self.assertEqual(dataset["window"]["days"], 0)
+            self.assertEqual(dataset["totals"]["observed_days"], 0)
+            for locale in ("en", "vi"):
+                block = traffic.render_readme_block(dataset, locale)
+                self.assertNotIn("None", block)
+                self.assertIn("repo-views-14d.svg", block)
+                self.assertIn("unique-visitors-14d.svg", block)
+                self.assertNotIn("repo-views-since-tracking.svg", block)
+                self.assertIn(
+                    "No UTC daily history" if locale == "en" else "Chưa quan sát được ngày UTC nào",
+                    block,
+                )
+            traffic_check.verify_actual_artifacts(root)
 
     def test_traffic_markers_errors_fail_closed(self):
         with tempfile.TemporaryDirectory() as folder:
