@@ -323,8 +323,8 @@ python3 -B -m unittest discover -s tests -v
 python3 -B verification/traffic/check.py
 ```
 
-Results: Windows normal and `-O`: **61/61 unittest PASS** and `check.py` PASS.
-WSL Ubuntu-22.04 Linux Python 3.10.12: **61/61 unittest PASS** and `check.py`
+Results: Windows normal and `-O`: **63/63 unittest PASS** and `check.py` PASS.
+WSL Ubuntu-22.04 Linux Python 3.10.12: **63/63 unittest PASS** and `check.py`
 PASS. No skips. Hosted Linux CI uses Python 3.12 and runs the same unittest and
 check commands via `.github/workflows/profile-checks.yml` (results are recorded
 on the PR).
@@ -356,10 +356,12 @@ practice (PR #11 recorded the same limitation for a Markdown badge change).
   `assets/languages.svg`, `README.md` and `README.vi.md`. It refuses unmanaged
   paths, stale checkouts where `main` changed managed files during the run,
   multiple automation PRs, non-bot or cross-repository PRs, and non-fast-forward
-  pushes. It creates or fast-forward updates `automation/profile-refresh` (or a
-  unique run suffix when an old closed branch cannot be fast-forwarded) and asks
-  the owner to review and merge the PR. No direct push to `main`, force-push or
-  auto-merge is used.
+  pushes, including an existing automation branch containing unmanaged paths.
+  It validates the existing branch scope, then creates or fast-forward updates
+  the fixed `automation/profile-refresh` branch (an unchanged branch reports
+  `BRANCH_CURRENT` and its compare URL instead of creating another branch) and
+  asks the owner to review and merge the PR. No direct push to `main`,
+  force-push or auto-merge is used.
 - If the API fails, last-known-good values remain in the dataset and badges; the
   stale marker is rendered in both locales and published through the PR. The
   workflow run fails after publishing. The stale marker becomes visible on

@@ -256,6 +256,27 @@ def _managed_diff(repo, old, new):
     return sorted(item for item in raw.split("\0") if item and is_managed(item))
 
 
+def validate_branch_scope(repo, ref):
+    base = _git(repo, "merge-base", "origin/main", ref, check=False)
+    if base.returncode != 0:
+        raise PublishError("automation branch is not related to origin/main")
+    raw = _git(
+        repo,
+        "diff",
+        "--name-only",
+        "--no-renames",
+        "-z",
+        base.stdout.strip(),
+        ref,
+    ).stdout
+    changed = sorted(item for item in raw.split("\0") if item)
+    unexpected = [item for item in changed if not is_managed(item)]
+    if unexpected:
+        raise PublishError(
+            "automation branch contains unmanaged path(s): " + ", ".join(unexpected)
+        )
+
+
 def compare_url(repo, branch):
     slug = repository_slug(repo)
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
@@ -321,6 +342,7 @@ def publish(
                 f"refs/heads/{FIXED_BRANCH}:refs/remotes/origin/{FIXED_BRANCH}",
             )
             fixed_fetched = True
+            validate_branch_scope(repo, "origin/" + FIXED_BRANCH)
             if ref_managed(repo, "origin/" + FIXED_BRANCH) == files:
                 return {
                     "status": "BRANCH_CURRENT",
@@ -341,6 +363,8 @@ def publish(
     refs = ["origin/main"]
     if open_pr is not None:
         refs.append("origin/" + open_pr["headRefName"])
+    elif fixed_fetched:
+        refs.append("origin/" + FIXED_BRANCH)
     for ref in refs:
         ancestor = _git(repo, "merge-base", "--is-ancestor", ref, "HEAD", check=False)
         if ancestor.returncode == 0:
@@ -368,27 +392,6 @@ def publish(
         status = "PR_UPDATED"
     else:
         target = FIXED_BRANCH
-        if fixed_fetched:
-            if (
-                _git(
-                    repo,
-                    "merge-base",
-                    "--is-ancestor",
-                    f"origin/{FIXED_BRANCH}",
-                    "HEAD",
-                    check=False,
-                ).returncode
-                != 0
-            ):
-                target = f"{FIXED_BRANCH}-{token}"
-                if _git(
-                    repo,
-                    "ls-remote",
-                    "--heads",
-                    "origin",
-                    f"refs/heads/{target}",
-                ).stdout.strip():
-                    raise PublishError("unique automation branch unexpectedly exists")
         status = "PR_CREATED"
     if not BRANCH_RE.fullmatch(target):
         raise PublishError("refusing to publish to a non-automation branch")

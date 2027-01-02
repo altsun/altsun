@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import os
 import subprocess
 import tempfile
@@ -227,18 +228,46 @@ class PublishProfileUpdateTests(unittest.TestCase):
         self.assertEqual(created, [])
         self.assertEqual(self.repo.remote_sha(publisher.FIXED_BRANCH), old_sha)
 
-    def test_closed_unmerged_branch_gets_a_unique_branch(self):
+    def test_unmanaged_file_on_automation_branch_fails_closed(self):
+        old_sha = self.repo.remote_branch(
+            publisher.FIXED_BRANCH,
+            {"README.md": b"# branch with extra file\n", "notes.txt": "unmanaged\n"},
+        )
+        write_files(self.repo.work, {"README.md": b"# desired managed update\n"})
+        with self.assertRaises(publisher.PublishError) as caught:
+            self.run_publish()
+        self.assertIn("automation branch contains unmanaged path(s): notes.txt", str(caught.exception))
+        self.assertEqual(self.repo.remote_sha(publisher.FIXED_BRANCH), old_sha)
+
+    def test_main_reports_owner_action_exit_code_for_branch_current(self):
+        result = {
+            "status": "BRANCH_CURRENT",
+            "branch": publisher.FIXED_BRANCH,
+            "compare_url": "https://example.invalid/compare/main...automation/profile-refresh",
+        }
+        with mock.patch.object(publisher, "publish", return_value=result), mock.patch(
+            "sys.stderr", new_callable=io.StringIO
+        ) as stderr:
+            code = publisher.main(["--repo", str(self.repo.work)])
+        self.assertEqual(code, 3)
+        self.assertIn("Owner action required", stderr.getvalue())
+        self.assertIn("compare/main...automation/profile-refresh", stderr.getvalue())
+
+    def test_closed_unmerged_branch_is_fast_forward_updated(self):
         old_sha = self.repo.remote_branch(
             publisher.FIXED_BRANCH, {"README.md": b"# abandoned automation update\n"}
         )
         write_files(self.repo.work, {"README.md": b"# new automation update\n"})
+        main_before = self.repo.remote_sha()
         result, created = self.run_publish()
         self.assertEqual(result["status"], "PR_CREATED")
-        self.assertNotEqual(result["branch"], publisher.FIXED_BRANCH)
-        self.assertTrue(result["branch"].startswith(publisher.FIXED_BRANCH + "-"))
+        self.assertEqual(result["branch"], publisher.FIXED_BRANCH)
         self.assertEqual(len(created), 1)
-        self.assertEqual(self.repo.remote_sha(publisher.FIXED_BRANCH), old_sha)
-        self.assertEqual(self.repo.remote_file(result["branch"], "README.md"), "# new automation update\n")
+        new_sha = self.repo.remote_sha(publisher.FIXED_BRANCH)
+        self.assertNotEqual(old_sha, new_sha)
+        self.assertEqual(git(self.repo.bare, "merge-base", "--is-ancestor", old_sha, new_sha, check=False).returncode, 0)
+        self.assertEqual(self.repo.remote_sha(), main_before)
+        self.assertEqual(self.repo.remote_file(publisher.FIXED_BRANCH, "README.md"), "# new automation update\n")
 
     def test_merged_automation_branch_is_reused_fast_forward(self):
         old_sha = self.repo.remote_branch(
