@@ -6,6 +6,7 @@ first-party GitHub repository traffic badges.
 
 - [Candidate audit and decision matrix](decision-matrix.md)
 - [ADR-0001: first-party GitHub repository traffic badges](ADR-0001-first-party-traffic-badges.md)
+- [Publisher target invariant and verification rationale](publisher-verification.md)
 - Independent oracle: [`oracle.py`](oracle.py)
 - Bounded model check, mutation controls and artifact checks: [`check.py`](check.py)
 
@@ -323,8 +324,8 @@ python3 -B -m unittest discover -s tests -v
 python3 -B verification/traffic/check.py
 ```
 
-Results: Windows normal and `-O`: **63/63 unittest PASS** and `check.py` PASS.
-WSL Ubuntu-22.04 Linux Python 3.10.12: **63/63 unittest PASS** and `check.py`
+Results: Windows normal and `-O`: **66/66 unittest PASS** and `check.py` PASS.
+WSL Ubuntu-22.04 Linux Python 3.10.12: **66/66 unittest PASS** and `check.py`
 PASS. No skips. Hosted Linux CI uses Python 3.12 and runs the same unittest and
 check commands via `.github/workflows/profile-checks.yml` (results are recorded
 on the PR).

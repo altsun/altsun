@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -127,7 +128,7 @@ class PublishProfileUpdateTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.repo = RepositoryFixture(self._tmp.name)
 
-    def run_publish(self, open_prs=(), run_id="run-1", create_impl=None):
+    def run_publish(self, open_prs=(), run_id="run-1", create_impl=None, work=None):
         created = []
 
         def create(repo, head, base, title, body):
@@ -143,7 +144,7 @@ class PublishProfileUpdateTests(unittest.TestCase):
         }
         with mock.patch.dict(os.environ, environment, clear=False):
             result = publisher.publish(
-                self.repo.work,
+                work or self.repo.work,
                 list_open_prs_impl=lambda repo: list(open_prs),
                 create_pr_impl=creator,
                 run_id=run_id,
@@ -371,6 +372,62 @@ class PublishProfileUpdateTests(unittest.TestCase):
         self.assertEqual(len(created), 1)
         self.assertEqual(self.repo.remote_sha(), main_after_rejection)
         self.assertTrue(self.repo.has_remote_branch(result["branch"]))
+
+    def test_repeated_runs_reuse_fixed_branch_and_identical_content_is_current(self):
+        main_before = self.repo.remote_sha()
+        write_files(self.repo.work, {"README.md": b"# repeated run v1\n"})
+        first, first_created = self.run_publish(run_id="run-1")
+        self.assertEqual(first["status"], "PR_CREATED")
+        self.assertEqual(first["branch"], publisher.FIXED_BRANCH)
+        self.assertEqual(len(first_created), 1)
+        first_sha = self.repo.remote_sha(publisher.FIXED_BRANCH)
+        second_work = self.repo.writer("repeated-run-2")
+        write_files(second_work, {"README.md": b"# repeated run v2\n"})
+        second, second_created = self.run_publish(work=second_work, run_id="run-2")
+        self.assertEqual(second["status"], "PR_CREATED")
+        self.assertEqual(second["branch"], publisher.FIXED_BRANCH)
+        self.assertEqual(len(second_created), 1)
+        second_sha = self.repo.remote_sha(publisher.FIXED_BRANCH)
+        self.assertNotEqual(second_sha, first_sha)
+        self.assertEqual(git(self.repo.bare, "merge-base", "--is-ancestor", first_sha, second_sha, check=False).returncode, 0)
+        heads = sorted(git(self.repo.bare, "for-each-ref", "--format=%(refname:short)", "refs/heads").stdout.splitlines())
+        self.assertEqual(heads, [publisher.FIXED_BRANCH, "main"])
+        third_work = self.repo.writer("repeated-run-3")
+        write_files(third_work, {"README.md": b"# repeated run v2\n"})
+        third, third_created = self.run_publish(work=third_work, run_id="run-3")
+        self.assertEqual(third["status"], "BRANCH_CURRENT")
+        self.assertEqual(third_created, [])
+        self.assertEqual(self.repo.remote_sha(publisher.FIXED_BRANCH), second_sha)
+        fourth_work = self.repo.writer("repeated-run-4")
+        write_files(fourth_work, {"README.md": b"# repeated run v3\n"})
+        fourth, fourth_created = self.run_publish(
+            work=fourth_work, open_prs=[pr_row(publisher.FIXED_BRANCH, author="altsun")], run_id="run-4"
+        )
+        self.assertEqual(fourth["status"], "PR_UPDATED")
+        self.assertEqual(fourth_created, [])
+        third_sha = self.repo.remote_sha(publisher.FIXED_BRANCH)
+        self.assertEqual(git(self.repo.bare, "merge-base", "--is-ancestor", second_sha, third_sha, check=False).returncode, 0)
+        self.assertEqual(self.repo.remote_sha(), main_before)
+        self.assertEqual(self.repo.remote_file(publisher.FIXED_BRANCH, "README.md"), "# repeated run v3\n")
+
+    def test_safe_target_predicate_positive_and_negative_controls(self):
+        self.assertTrue(publisher.is_safe_target("automation/profile-refresh"))
+        self.assertTrue(publisher.is_safe_target("automation/profile-refresh-123"))
+        for target in ("main", "refs/heads/main", "automation/profile-refresh/../main", "", None):
+            with self.subTest(target=target):
+                self.assertFalse(publisher.is_safe_target(target))
+
+    def test_mutated_target_policy_still_rejects_main_before_push(self):
+        write_files(self.repo.work, {"README.md": b"# mutated target guard\n"})
+        main_before = self.repo.remote_sha()
+        with mock.patch.object(publisher, "FIXED_BRANCH", "main"), mock.patch.object(
+            publisher, "BRANCH_RE", re.compile(r"^(main|automation/.*)$")
+        ):
+            with self.assertRaises(publisher.PublishError) as caught:
+                self.run_publish()
+        self.assertIn("refusing to publish to a non-automation branch", str(caught.exception))
+        self.assertEqual(self.repo.remote_sha(), main_before)
+        self.assertFalse(self.repo.has_remote_branch(publisher.FIXED_BRANCH))
 
     def test_git_failure_does_not_expose_a_synthetic_token(self):
         message = publisher._safe(
