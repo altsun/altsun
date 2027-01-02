@@ -422,6 +422,38 @@ class FailureAndPersistenceTests(unittest.TestCase):
             self.assertTrue(fresh)
             self.assertNotEqual(recovered["changed"], [])
 
+    def test_missing_credential_stales_existing_last_known_good_and_recovers(self):
+        good = full_window("2026-12-19")
+        with tempfile.TemporaryDirectory() as folder:
+            root = make_root(folder)
+            collect(root, good, "2027-01-02T00:05:00Z")
+            before = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            result = traffic.collect_and_update(
+                root, token="", now=utc("2027-01-02T06:05:00Z")
+            )
+            self.assertTrue(result["failed"])
+            self.assertEqual(result["error"], "missing_token")
+            self.assertNotEqual(result["changed"], [])
+            after = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            self.assertEqual(after["collection"]["status"], "stale")
+            self.assertEqual(after["collection"]["last_error"], "missing_token")
+            self.assertEqual(after["window"], before["window"])
+            self.assertEqual(after["daily"], before["daily"])
+            self.assertEqual(after["totals"], before["totals"])
+            for readme in ("README.md", "README.vi.md"):
+                text = (root / readme).read_text(encoding="utf-8")
+                self.assertIn("stale", text)
+                self.assertIn("missing_token", text)
+            fresh, message = traffic.require_fresh(root, utc("2027-01-02T06:06:00Z"))
+            self.assertFalse(fresh)
+            self.assertIn("missing_token", message)
+            recovered = collect(root, good, "2027-01-02T12:05:00Z")
+            self.assertFalse(recovered["failed"])
+            final = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            self.assertEqual(final["collection"]["status"], "fresh")
+            self.assertIsNone(final["collection"]["last_error"])
+            self.assertEqual(final["window"], before["window"])
+
     def test_stale_after_threshold(self):
         good = full_window("2026-12-19")
         with tempfile.TemporaryDirectory() as folder:

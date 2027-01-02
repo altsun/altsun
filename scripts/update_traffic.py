@@ -873,14 +873,24 @@ def collect_and_update(
     root = Path(root)
     if token is None:
         token = os.environ.get("TRAFFIC_TOKEN", "").strip()
-    if not token:
-        raise MissingCredential("TRAFFIC_TOKEN is not configured")
     now = as_utc(now or utc_now()).replace(microsecond=0)
     observed_at = format_utc(now)
     lock_path = root / LOCK_RELATIVE
     with file_lock(lock_path):
         data_path = root / DATA_RELATIVE
         existing = load_dataset(data_path)
+        if not token:
+            if existing is None:
+                raise MissingCredential("TRAFFIC_TOKEN is not configured")
+            dataset = record_failure(existing, observed_at, "missing_token")
+            outputs = build_outputs(dataset, root)
+            changed = persist_outputs(root, outputs)
+            return {
+                "dataset": dataset,
+                "failed": True,
+                "error": "missing_token",
+                "changed": changed,
+            }
         failed = False
         code = None
         try:
@@ -965,26 +975,34 @@ def main(argv=None) -> int:
         return 0
 
     token = os.environ.get("TRAFFIC_TOKEN", "").strip()
-    if not token:
+    try:
+        result = collect_and_update(ROOT, token=token)
+    except MissingCredential:
         print(
             "TRAFFIC_TOKEN is not configured. Add a fine-grained personal access token "
             "limited to altsun/altsun with repository permission Administration: read.",
             file=sys.stderr,
         )
         return 2
-    try:
-        result = collect_and_update(ROOT, token=token)
     except (DatasetError, ValueError, OSError) as exc:
         print(f"Traffic update failed closed: {type(exc).__name__}", file=sys.stderr)
         return 1
     dataset = result["dataset"]
     collection = dataset["collection"]
     if result["failed"]:
+        if result["error"] == "missing_token":
+            print(
+                "TRAFFIC_TOKEN is not configured. Add a fine-grained personal access token "
+                "limited to altsun/altsun with repository permission Administration: read.",
+                file=sys.stderr,
+            )
         print(
             f"Traffic collection failed ({result['error']}); last-known-good retained; "
             f"status={collection['status']}; changed={len(result['changed'])}",
             file=sys.stderr,
         )
+        if result["error"] == "missing_token":
+            return 2
     else:
         window = dataset.get("window")
         print(
