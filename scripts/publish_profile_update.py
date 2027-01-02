@@ -120,6 +120,11 @@ def create_pr(repo, head, base, title, body):
     )
 
 
+def is_safe_target(target):
+    """Return true only for an automation branch distinct from the base branch."""
+    return isinstance(target, str) and target != BASE and bool(BRANCH_RE.fullmatch(target))
+
+
 def is_managed(path):
     if not isinstance(path, str) or not path or "\\" in path:
         return False
@@ -393,7 +398,7 @@ def publish(
     else:
         target = FIXED_BRANCH
         status = "PR_CREATED"
-    if not BRANCH_RE.fullmatch(target):
+    if not is_safe_target(target):
         raise PublishError("refusing to publish to a non-automation branch")
     pushed = _git(
         repo, "push", "origin", f"HEAD:refs/heads/{target}", check=False
