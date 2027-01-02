@@ -6,7 +6,11 @@
 
 Mình bắt đầu bằng các script AutoCAD để bớt thao tác lặp. Dự án đã thay đổi, nhưng mục tiêu vẫn vậy: làm công cụ có ích và giúp người khác dễ kiểm chứng cách nó hoạt động. Mình làm backend với Java và Spring Boot; các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.
 
-![Lượt xem hồ sơ](https://komarev.com/ghpvc/?username=altsun&label=L%C6%B0%E1%BB%A3t%20xem%20h%E1%BB%93%20s%C6%A1&color=0e75b6&style=flat)
+<!-- TRAFFIC:START -->
+![Lượt xem repository trong 14 ngày UTC gần nhất](assets/traffic/vi/repo-views-14d.svg?v=d5389a0e3894) ![Số khách truy cập duy nhất tới github.com/altsun/altsun trong 14 ngày UTC gần nhất](assets/traffic/vi/unique-visitors-14d.svg?v=d5389a0e3894) ![Lượt xem repository kể từ khi bắt đầu theo dõi, tổng theo các ngày UTC đã quan sát](assets/traffic/vi/repo-views-since-tracking.svg?v=d5389a0e3894)
+
+**Lưu lượng repository** GitHub của [altsun/altsun](https://github.com/altsun/altsun) — lượt xem trang repository, không phải lượt xem trang hồ sơ github.com/altsun. Số liệu 14 ngày lấy từ cửa sổ GitHub Traffic API thành công gần nhất; số khách truy cập duy nhất do GitHub khử trùng lặp cho cửa sổ đó và không cộng dồn theo ngày. Lượt xem từ khi theo dõi là tổng các ngày UTC đã quan sát từ 2026-12-19 (ngày thiếu được coi là chưa biết, không bao giờ là 0; badge bị ẩn khi còn khoảng trống). Cập nhật dữ liệu thành công gần nhất: **2027-01-02 17:27 UTC**; nguồn: [GitHub REST Traffic API](https://docs.github.com/en/rest/metrics/traffic); [phương pháp và giới hạn](verification/traffic/README.md).
+<!-- TRAFFIC:END -->
 
 ## Đội ngũ AI
 

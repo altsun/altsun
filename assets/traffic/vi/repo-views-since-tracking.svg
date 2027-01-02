@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="235" height="20" viewBox="0 0 235 20" role="img" aria-labelledby="t d">
+  <title id="t">Lượt xem repo từ khi theo dõi: 23</title>
+  <desc id="d">Lượt xem trang repository github.com/altsun/altsun, cộng một lần cho mỗi ngày UTC đã quan sát kể từ khi bắt đầu theo dõi.</desc>
+  <clipPath id="r"><rect width="235" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="201" height="20" fill="#24292f"/>
+    <rect x="201" width="34" height="20" fill="#6f42c1"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="100.5" y="14">Lượt xem repo từ khi theo dõi</text>
+    <text x="218.0" y="14">23</text>
+  </g>
+</svg>
