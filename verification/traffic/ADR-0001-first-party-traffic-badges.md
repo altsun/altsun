@@ -81,10 +81,11 @@ a sanitized code such as `http_403` or `malformed_response:count_mismatch`, and
 regenerates the badges from the unchanged values. README text marks the state
 stale. Repeated identical failures do not produce further file changes/commits;
 a successful collection clears the stale state. Pre-collection tests and the
-verification checker accept a valid last-known-good stale dataset (and a valid
-dataset whose since-tracking badge is hidden by missing days); freshness is
-enforced only by the post-collection `--require-fresh` step so collection can
-resume and recover after an outage.
+verification checker accept a valid last-known-good stale dataset, a first-run
+stale placeholder with no window/last_success_at yet, and a valid dataset whose
+since-tracking badge is hidden by missing days; freshness is enforced only by
+the post-collection `--require-fresh` step so collection can resume and recover
+after an outage.
 
 ## Alternatives considered
 

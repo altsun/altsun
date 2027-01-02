@@ -682,7 +682,8 @@ def render_readme_block(dataset: dict, locale: str) -> str:
         if window is None:
             caption = (
                 "GitHub **repository** traffic data has not been collected successfully yet; "
-                f"no values are shown. [Method and limits]({CAPTION_LINK})."
+                f"no values are shown. Source: [GitHub REST Traffic API]({DOCS_LINK}); "
+                f"[method and limits]({CAPTION_LINK})."
             )
         else:
             caption = (
@@ -704,7 +705,8 @@ def render_readme_block(dataset: dict, locale: str) -> str:
         if window is None:
             caption = (
                 "Dữ liệu **lưu lượng repository** GitHub chưa được thu thập thành công; không hiển thị "
-                f"giá trị nào. [Phương pháp và giới hạn]({CAPTION_LINK})."
+                f"giá trị nào. Nguồn: [GitHub REST Traffic API]({DOCS_LINK}); "
+                f"[phương pháp và giới hạn]({CAPTION_LINK})."
             )
         else:
             caption = (

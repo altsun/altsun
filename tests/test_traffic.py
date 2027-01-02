@@ -635,6 +635,29 @@ class ReadmeAndBadgeContractTests(unittest.TestCase):
         # pre-collection unittest and verification checker must accept that
         # last-known-good state so a later run can collect and recover.
         good = full_window("2026-12-19")
+
+        # Failure before any successful collection: stale empty placeholder must
+        # also pass preflight so the next run can recover.
+        with tempfile.TemporaryDirectory() as folder:
+            root = make_root(folder)
+
+            def failing_first(url, token, now):
+                raise traffic.ApiError("http_503")
+
+            traffic.collect_and_update(
+                root, token="test-token", now=utc("2027-01-02T00:05:00Z"), fetcher=failing_first
+            )
+            empty = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            self.assertIsNone(empty["window"])
+            self.assertIsNone(empty["collection"]["last_success_at"])
+            self.assertEqual(empty["collection"]["status"], "stale")
+            traffic_check.verify_actual_artifacts(root)
+            recovered = collect(root, good, "2027-01-06T00:05:00Z")
+            self.assertFalse(recovered["failed"])
+            self.assertEqual(
+                traffic.load_dataset(root / traffic.DATA_RELATIVE)["collection"]["status"], "fresh"
+            )
+
         with tempfile.TemporaryDirectory() as folder:
             root = make_root(folder)
             collect(root, good, "2027-01-02T00:05:00Z")

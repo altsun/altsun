@@ -362,12 +362,25 @@ def verify_actual_artifacts(root: Path):
     provenance = dataset.get("provenance", {})
     if provenance.get("endpoint") != "/repos/altsun/altsun/traffic/views":
         raise CheckFailure("dataset provenance endpoint mismatch")
+    daily = {
+        day: {"views": entry["views"], "unique_visitors": entry["unique_visitors"]}
+        for day, entry in dataset["daily"].items()
+    }
     collection = dataset.get("collection", {})
     status = collection.get("status")
     if status not in ("fresh", "stale"):
         raise CheckFailure("committed dataset has invalid collection status")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", collection.get("last_success_at", "")):
-        raise CheckFailure("committed dataset last_success_at is invalid")
+    last_success = collection.get("last_success_at")
+    if last_success is None:
+        if status != "stale" or dataset.get("window") is not None or daily:
+            raise CheckFailure("dataset without last_success must be stale and empty")
+        last_success_display = None
+    else:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", last_success):
+            raise CheckFailure("committed dataset last_success_at is invalid")
+        last_success_display = dt.datetime.strptime(
+            last_success, "%Y-%m-%dT%H:%M:%SZ"
+        ).strftime("%Y-%m-%d %H:%M UTC")
     if status == "stale":
         if not re.fullmatch(r"[a-z][a-z0-9_]*(?::[a-z0-9_]+)*", collection.get("last_error", "")):
             raise CheckFailure("stale dataset has invalid last_error")
@@ -376,10 +389,6 @@ def verify_actual_artifacts(root: Path):
     elif collection.get("last_error") is not None or collection.get("stale_since") is not None:
         raise CheckFailure("fresh dataset has stale metadata")
 
-    daily = {
-        day: {"views": entry["views"], "unique_visitors": entry["unique_visitors"]}
-        for day, entry in dataset["daily"].items()
-    }
     expected_totals = oracle._totals(daily)
     if dataset.get("totals") != expected_totals:
         raise CheckFailure(f"dataset totals mismatch: {dataset.get('totals')} != {expected_totals}")
@@ -400,10 +409,6 @@ def verify_actual_artifacts(root: Path):
         separators=(",", ":"),
     )
     revision = hashlib.sha256(canonical.encode("ascii")).hexdigest()[:12]
-    last_success_display = dt.datetime.strptime(
-        collection["last_success_at"], "%Y-%m-%dT%H:%M:%SZ"
-    ).strftime("%Y-%m-%d %H:%M UTC")
-
     for locale, readme_name in (("en", "README.md"), ("vi", "README.vi.md")):
         text = (root / readme_name).read_text(encoding="utf-8")
         if text.count(traffic.START) != 1 or text.count(traffic.END) != 1:
@@ -412,7 +417,11 @@ def verify_actual_artifacts(root: Path):
             if forbidden in text:
                 raise CheckFailure(f"{readme_name}: forbidden public claim {forbidden!r}")
         block = text.split(traffic.START, 1)[1].split(traffic.END, 1)[0]
-        if last_success_display not in block:
+        if last_success_display is None:
+            placeholder = "not been collected successfully yet" if locale == "en" else "chưa được thu thập thành công"
+            if placeholder not in block:
+                raise CheckFailure(f"{readme_name}: missing no-data placeholder")
+        elif last_success_display not in block:
             raise CheckFailure(f"{readme_name}: missing last update timestamp")
         if "GitHub REST Traffic API" not in block or "verification/traffic/README.md" not in block:
             raise CheckFailure(f"{readme_name}: missing provenance link")
@@ -458,14 +467,48 @@ def verify_actual_artifacts(root: Path):
 
 
 def negative_artifact_controls(dataset, expected_values):
-    print("[3] artifact negative controls (mutations of README/SVG/dataset must be rejected)")
+    print("[3] artifact negative controls (mutations of synthetic README/SVG/dataset must be rejected)")
     controls = []
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         for relative in ("README.md", "README.vi.md"):
-            (root / relative).write_bytes((ROOT / relative).read_bytes())
-        shutil.copytree(ROOT / "data", root / "data")
-        shutil.copytree(ROOT / "assets" / "traffic", root / "assets" / "traffic")
+            (root / relative).write_bytes(
+                f"# fixture\n\n{traffic.START}\nold\n{traffic.END}\n\n## After\n".encode("utf-8")
+            )
+        payload = make_payload([D0, D1], [1, 2], [1, 1], 2)
+        traffic.collect_and_update(
+            root,
+            token="synthetic",
+            now=dt.datetime(2027, 1, 4, tzinfo=UTC),
+            fetcher=lambda url, token, now: copy.deepcopy(payload),
+        )
+        # Positive control for the synthetic artifact fixture.
+        verify_actual_artifacts(root)
+        fixture = json.loads((root / "data" / "github-traffic.json").read_text(encoding="utf-8"))
+        fixture_state = {
+            "window": fixture["window"],
+            "daily": {
+                day: {"views": entry["views"], "unique_visitors": entry["unique_visitors"]}
+                for day, entry in fixture["daily"].items()
+            },
+            "totals": fixture["totals"],
+            "status": fixture["collection"]["status"],
+        }
+        fixture_expected = oracle.expected_badges(fixture_state)
+        pristine = {
+            path.relative_to(root): path.read_bytes()
+            for path in root.rglob("*")
+            if path.is_file() and path.name != ".github-traffic.lock"
+        }
+
+        def restore():
+            for path in list(root.rglob("*")):
+                if path.is_file() and path.name != ".github-traffic.lock":
+                    path.unlink()
+            for relative, data in pristine.items():
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
 
         def expect_reject(name, mutate):
             mutate(root)
@@ -477,13 +520,7 @@ def negative_artifact_controls(dataset, expected_values):
             else:
                 controls.append({"control": name, "rejected": False, "reason": "accepted"})
                 print(f"    FAIL negative[{name}] was accepted")
-            # Restore pristine copies for the next control.
-            for relative in ("README.md", "README.vi.md"):
-                (root / relative).write_bytes((ROOT / relative).read_bytes())
-            shutil.rmtree(root / "data")
-            shutil.copytree(ROOT / "data", root / "data")
-            shutil.rmtree(root / "assets" / "traffic")
-            shutil.copytree(ROOT / "assets" / "traffic", root / "assets" / "traffic")
+            restore()
 
         def rename_claim(folder):
             path = folder / "README.md"
@@ -495,12 +532,8 @@ def negative_artifact_controls(dataset, expected_values):
 
         def wrong_svg_value(folder):
             key = "views_14d"
-            locale = "en"
-            value = expected_values[key]
-            if value is None:
-                key = "since_tracking"
-                value = expected_values[key]
-            path = folder / "assets" / "traffic" / locale / oracle.EXPECTED_FILES[key]
+            value = fixture_expected[key]
+            path = folder / "assets" / "traffic" / "en" / oracle.EXPECTED_FILES[key]
             text = path.read_text(encoding="utf-8")
             path.write_text(text.replace(f">{value:,}</text>", f">{value + 1:,}</text>", 1), encoding="utf-8")
 
@@ -530,7 +563,6 @@ def negative_artifact_controls(dataset, expected_values):
     if not all(item["rejected"] for item in controls):
         raise CheckFailure("an artifact negative control was accepted")
     return controls
-
 
 def mutation_controls():
     print("[2] implementation mutation controls (real source text mutations)")

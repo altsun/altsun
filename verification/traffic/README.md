@@ -184,11 +184,12 @@ Additional controls: passive-SVG/no-external-reference check, CRLF/LF preservati
 statistics-partition preservation, missing-marker fail-closed, missing credential
 fail-closed, `render_only` reconciliation and actual committed artifacts.
 Preflight checks deliberately accept a structurally valid last-known-good
-`stale` dataset and a valid dataset with missing days (hidden since-tracking
-badge) so a later collection can recover; freshness is enforced by the
-post-collection `--require-fresh` step. The regression
-`test_stale_and_incomplete_last_known_good_artifacts_pass_preflight` covers both
-states (see resolved review findings on PR #13).
+`stale` dataset, a first-run `stale` placeholder with no window/
+`last_success_at` yet, and a valid dataset with missing days (hidden
+since-tracking badge) so a later collection can recover; freshness is enforced
+only by the post-collection `--require-fresh` step. The regression
+`test_stale_and_incomplete_last_known_good_artifacts_pass_preflight` covers all
+three states (see resolved review findings on PR #13).
 
 ### 2. API contract verification
 
