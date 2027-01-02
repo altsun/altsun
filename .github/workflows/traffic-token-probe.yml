@@ -1,0 +1,32 @@
+name: Traffic token probe
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/mana/altsun-traffic-analytics-20270103'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe default GITHUB_TOKEN against the Traffic API
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl -sS -o /tmp/traffic-probe.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            https://api.github.com/repos/altsun/altsun/traffic/views)
+          echo "GITHUB_TOKEN traffic/views HTTP status: $status"
+          if [ "$status" = "200" ]; then
+            echo "UNEXPECTED: GITHUB_TOKEN can read the Traffic API"
+            exit 1
+          fi
+          if [ "$status" != "403" ]; then
+            echo "Unexpected status; expected 403"
+            exit 1
+          fi
+          echo "GITHUB_TOKEN cannot read the Traffic API (expected: Administration read is not available to the workflow token)"
