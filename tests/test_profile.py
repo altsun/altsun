@@ -208,6 +208,80 @@ class ProfileContract(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.assert_partition(source, corrupted)
 
+    def test_visitor_counter_bilingual_contract(self):
+        en = (ROOT / "README.md").read_text(encoding="utf-8")
+        vi = (ROOT / "README.vi.md").read_text(encoding="utf-8")
+        service = "https://komarev.com/ghpvc/?"
+        labels = ("Profile%20views", "L%C6%B0%E1%BB%A3t%20xem%20h%E1%BB%93%20s%C6%A1")
+        alts = ("Profile views", "Lượt xem hồ sơ")
+        intros = (
+            "[Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)",
+            "các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.",
+        )
+        headings = ("## AI team", "## Đội ngũ AI")
+        badges = [f"![{alt}]({service}username=altsun&label={label}&color=0e75b6&style=flat)"
+                  for alt, label in zip(alts, labels)]
+
+        def verify_pair(english, vietnamese):
+            for page, badge, intro, heading in zip(
+                    (english, vietnamese), badges, intros, headings):
+                self.assertEqual(page.count(service), 1)
+                self.assertEqual(page.count(badge), 1)
+                self.assertEqual(page.count(badge.split("](", 1)[0][2:-1]), 1)
+                self.assertLess(page.index(intro), page.index(badge))
+                self.assertLess(page.index(badge), page.index(heading))
+                permanent = page
+                if stats.START in page and stats.END in page:
+                    before, rest = page.split(stats.START, 1)
+                    _, after = rest.split(stats.END, 1)
+                    permanent = before + after
+                self.assertIn(badge, permanent)
+            self.assertNotIn(stats.START, vietnamese)
+            self.assertNotIn(stats.END, vietnamese)
+
+        verify_pair(en, vi)
+
+        # Independent 2×2×2 contract: both localized badges are present and
+        # placed outside the generated statistics partition.
+        results = []
+        for en_ok, vi_ok, permanent in itertools.product((False, True), repeat=3):
+            english = en if en_ok else en.replace(badges[0] + "\n\n", "", 1)
+            vietnamese = vi if vi_ok else vi.replace(badges[1] + "\n\n", "", 1)
+            if not permanent:
+                english = english.replace(badges[0] + "\n\n", "", 1).replace(
+                    stats.START + "\n", stats.START + "\n" + badges[0] + "\n\n", 1)
+            try:
+                verify_pair(english, vietnamese)
+                accepted = True
+            except (AssertionError, ValueError):
+                accepted = False
+            results.append((en_ok, vi_ok, permanent, accepted))
+        self.assertEqual([state for state in results if state[3]],
+                         [(True, True, True, True)])
+
+        # Wrong account, wrong label, duplicates and missing badges are rejected.
+        mutations = (
+            (en.replace("username=altsun", "username=someone-else", 1), vi),
+            (en.replace(labels[0], "Profile+views", 1), vi),
+            (en, vi.replace(labels[1], labels[0], 1)),
+            (en + "\n" + badges[0] + "\n", vi),
+            (en.replace(badges[0] + "\n\n", "", 1), vi),
+            (en, vi.replace(badges[1] + "\n\n", "", 1)),
+        )
+        for english, vietnamese in mutations:
+            self.assertNotEqual((english, vietnamese), (en, vi))
+            with self.assertRaises((AssertionError, ValueError)):
+                verify_pair(english, vietnamese)
+
+        # The existing weekly updater preserves both permanent badges.
+        for eol, count in itertools.product(("\n", "\r\n"), (0, 1000)):
+            source = en.replace("\n", eol)
+            updated = stats.replace_stats(source, stats.render({"Python": 5}, count))
+            self.assert_partition(source, updated)
+            self.assertNotEqual(source, updated)
+            verify_pair(updated.replace("\r\n", "\n"), vi)
+            self.assertEqual(stats.replace_stats(updated, stats.render({"Python": 5}, count)), updated)
+
     def test_manga_translator_bilingual_project(self):
         en, vi = ((ROOT / name).read_text(encoding="utf-8")
                   for name in ("README.md", "README.vi.md"))

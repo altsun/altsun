@@ -177,3 +177,28 @@ source labels and the absence of external/executable elements. Weekly stats
 partition tests ensure the refresh cannot overwrite the badges. This verifies
 the bounded documentation/asset contract, not a donation amount or GitHub's
 renderer.
+
+**Visitor counter (L1 documentation-only).** Both locale pages show one
+[GitHub Profile Views Counter](https://github.com/antonkomarev/github-profile-views-counter)
+badge from the existing free service: `username=altsun`, `color=0e75b6`, `style=flat`,
+label `Profile views` in English and `Lượt xem hồ sơ` in Vietnamese. The badge sits
+after the introduction (after the Projects/contributions navigation in English) and
+before the AI team heading, outside the generated statistics partition. Both URLs
+count the same `altsun` profile; the service increments only requests whose
+User-Agent starts with `github-camo`, so GitHub's image proxy is the counter client.
+It counts rendered page hits, including repeat views and automated fetches, not
+unique people. When the external service is unavailable or changes its URL, the
+badge may not render; the displayed count is owned by that service and is not
+verifiable from this repository. The checked-in labels and URLs were also rendered
+by the service at review time.
+
+Run `python -B -m unittest discover -s tests -v` (and with `-O`). Windows Python
+3.12.0 and WSL Linux Python 3.10.12: 20/20 tests passed in each mode, exit 0, no
+skips. `test_visitor_counter_bilingual_contract` checks the exact URL, label, alt
+text, placement and that each locale has one badge outside generated statistics.
+Its independent 2×2×2 presence/placement truth table accepts the one intended state
+and rejects the other seven; six additional negative controls cover a wrong
+username, wrong labels, duplicate badges and a missing badge in each locale.
+Synthetic weekly refreshes (LF/CRLF, 0/1000 PRs) keep both badges unchanged and
+idempotent. This verifies the Markdown contract only, not the external service's
+uptime, count, or GitHub's live rendering.
