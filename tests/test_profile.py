@@ -218,6 +218,17 @@ class ProfileContract(unittest.TestCase):
             "các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.",
         )
         locale_dirs = ("assets/traffic/en/", "assets/traffic/vi/")
+        dataset = json.loads((ROOT / "data" / "github-traffic.json").read_text(encoding="utf-8"))
+        expected_metrics = []
+        if dataset.get("window") is not None:
+            expected_metrics += ["repo-views-14d.svg", "unique-visitors-14d.svg"]
+        if dataset["totals"]["complete"] and dataset["totals"]["observed_days"] > 0:
+            expected_metrics.append("repo-views-since-tracking.svg")
+        all_metrics = (
+            "repo-views-14d.svg",
+            "unique-visitors-14d.svg",
+            "repo-views-since-tracking.svg",
+        )
 
         def verify_pair(english, vietnamese):
             for page, heading, intro, directory in zip(
@@ -233,9 +244,11 @@ class ProfileContract(unittest.TestCase):
                 self.assertNotIn(end, permanent)
                 for forbidden in ("komarev.com", "ghpvc", "Profile views", "Lượt xem hồ sơ"):
                     self.assertNotIn(forbidden, page)
-                for metric in ("repo-views-14d.svg", "unique-visitors-14d.svg",
-                               "repo-views-since-tracking.svg"):
-                    self.assertEqual(block.count(directory + metric), 1)
+                for metric in all_metrics:
+                    self.assertEqual(
+                        block.count(directory + metric),
+                        1 if metric in expected_metrics else 0,
+                    )
                 self.assertIn("GitHub REST Traffic API", block)
                 self.assertIn("method and limits" if heading == headings[0] else "phương pháp và giới hạn", block)
 

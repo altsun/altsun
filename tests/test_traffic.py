@@ -21,6 +21,12 @@ sys.path.insert(0, str(ROOT / "verification" / "traffic"))
 import oracle  # noqa: E402
 import update_traffic as traffic  # noqa: E402
 
+check_spec = importlib.util.spec_from_file_location(
+    "traffic_check", ROOT / "verification" / "traffic" / "check.py"
+)
+traffic_check = importlib.util.module_from_spec(check_spec)
+check_spec.loader.exec_module(traffic_check)
+
 UTC = dt.timezone.utc
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -624,6 +630,47 @@ class ReadmeAndBadgeContractTests(unittest.TestCase):
                 changed = collect(root, good, "2027-01-02T06:05:00Z")["changed"]
                 self.assertEqual(changed, [])
 
+    def test_stale_and_incomplete_last_known_good_artifacts_pass_preflight(self):
+        # Regression: a handled API failure commits a valid stale dataset. The
+        # pre-collection unittest and verification checker must accept that
+        # last-known-good state so a later run can collect and recover.
+        good = full_window("2026-12-19")
+        with tempfile.TemporaryDirectory() as folder:
+            root = make_root(folder)
+            collect(root, good, "2027-01-02T00:05:00Z")
+
+            def failing(url, token, now):
+                raise traffic.ApiError("http_503")
+
+            traffic.collect_and_update(
+                root, token="test-token", now=utc("2027-01-02T06:05:00Z"), fetcher=failing
+            )
+            stale = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            self.assertEqual(stale["collection"]["status"], "stale")
+            traffic_check.verify_actual_artifacts(root)  # must accept last-known-good stale state
+            expected = traffic.build_outputs(stale, root)
+            for relative, data in expected.items():
+                self.assertEqual((root / relative).read_bytes(), data)
+            recovered = collect(root, good, "2027-01-02T12:05:00Z")
+            self.assertFalse(recovered["failed"])
+            self.assertEqual(
+                traffic.load_dataset(root / traffic.DATA_RELATIVE)["collection"]["status"], "fresh"
+            )
+
+        gap = make_payload(["2027-01-01", "2027-01-03"], [4, 6], [2, 1], top_uniques=2)
+        with tempfile.TemporaryDirectory() as folder:
+            root = make_root(folder)
+            collect(root, gap, "2027-01-04T00:05:00Z")
+            dataset = traffic.load_dataset(root / traffic.DATA_RELATIVE)
+            self.assertFalse(dataset["totals"]["complete"])
+            traffic_check.verify_actual_artifacts(root)  # hidden since-tracking badge is valid
+            for locale, readme_name in (("en", "README.md"), ("vi", "README.vi.md")):
+                block = (root / readme_name).read_text(encoding="utf-8").split(
+                    traffic.START, 1
+                )[1].split(traffic.END, 1)[0]
+                self.assertNotIn("repo-views-since-tracking.svg", block)
+                self.assertIn("repo-views-14d.svg", block)
+
     def test_traffic_markers_errors_fail_closed(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -639,7 +686,7 @@ class ActualRepositoryContractTests(unittest.TestCase):
         dataset_path = ROOT / traffic.DATA_RELATIVE
         self.assertTrue(dataset_path.exists(), "committed traffic dataset is required")
         dataset = traffic.load_dataset(dataset_path)
-        self.assertEqual(dataset["collection"]["status"], "fresh")
+        self.assertIn(dataset["collection"]["status"], ("fresh", "stale"))
         state = {
             "window": dataset["window"],
             "daily": {

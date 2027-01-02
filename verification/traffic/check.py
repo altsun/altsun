@@ -363,10 +363,18 @@ def verify_actual_artifacts(root: Path):
     if provenance.get("endpoint") != "/repos/altsun/altsun/traffic/views":
         raise CheckFailure("dataset provenance endpoint mismatch")
     collection = dataset.get("collection", {})
-    if collection.get("status") != "fresh":
-        raise CheckFailure("committed dataset is not fresh")
+    status = collection.get("status")
+    if status not in ("fresh", "stale"):
+        raise CheckFailure("committed dataset has invalid collection status")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", collection.get("last_success_at", "")):
         raise CheckFailure("committed dataset last_success_at is invalid")
+    if status == "stale":
+        if not re.fullmatch(r"[a-z][a-z0-9_]*(?::[a-z0-9_]+)*", collection.get("last_error", "")):
+            raise CheckFailure("stale dataset has invalid last_error")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", collection.get("stale_since", "")):
+            raise CheckFailure("stale dataset has invalid stale_since")
+    elif collection.get("last_error") is not None or collection.get("stale_since") is not None:
+        raise CheckFailure("fresh dataset has stale metadata")
 
     daily = {
         day: {"views": entry["views"], "unique_visitors": entry["unique_visitors"]}
@@ -382,7 +390,7 @@ def verify_actual_artifacts(root: Path):
             for key in ("start", "end", "days", "views", "unique_visitors")
         },
         "totals": expected_totals,
-        "status": "fresh",
+        "status": status,
     }
     expected_values = oracle.expected_badges(state)
     canonical = json.dumps(
@@ -632,7 +640,7 @@ def main():
     print("[4] committed artifacts")
     dataset, expected_values = verify_actual_artifacts(ROOT)
     print(
-        f"    dataset fresh; window={dataset['window']['start']}..{dataset['window']['end']}; "
+        f"    dataset valid (status={dataset['collection']['status']}); window={dataset['window']['start']}..{dataset['window']['end']}; "
         f"views_14d={expected_values['views_14d']}; unique_14d={expected_values['unique_14d']}; "
         f"views_since_tracking={expected_values['since_tracking']}; both READMEs and 6 SVGs match"
     )

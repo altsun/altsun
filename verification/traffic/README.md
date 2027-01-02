@@ -183,6 +183,12 @@ Coverage in `tests/test_traffic.py` and the updated profile contract:
 Additional controls: passive-SVG/no-external-reference check, CRLF/LF preservation,
 statistics-partition preservation, missing-marker fail-closed, missing credential
 fail-closed, `render_only` reconciliation and actual committed artifacts.
+Preflight checks deliberately accept a structurally valid last-known-good
+`stale` dataset and a valid dataset with missing days (hidden since-tracking
+badge) so a later collection can recover; freshness is enforced by the
+post-collection `--require-fresh` step. The regression
+`test_stale_and_incomplete_last_known_good_artifacts_pass_preflight` covers both
+states (see resolved review findings on PR #13).
 
 ### 2. API contract verification
 
@@ -275,8 +281,8 @@ python3 -B -m unittest discover -s tests -v
 python3 -B verification/traffic/check.py
 ```
 
-Results: Windows normal and `-O`: 42/42 unittest PASS and `check.py` PASS.
-WSL Linux: 42/42 unittest PASS and `check.py` PASS. No skips. Hosted Linux CI
+Results: Windows normal and `-O`: 43/43 unittest PASS and `check.py` PASS.
+WSL Linux: 43/43 unittest PASS and `check.py` PASS. No skips. Hosted Linux CI
 uses Python 3.12 and runs the same unittest and check commands via
 `.github/workflows/profile-checks.yml` (results are recorded on the PR).
 
