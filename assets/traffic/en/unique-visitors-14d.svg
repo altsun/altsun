@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="20" viewBox="0 0 216 20" role="img" aria-labelledby="t d">
+  <title id="t">Unique repo visitors · 14d: 4</title>
+  <desc id="d">Unique visitors to the github.com/altsun/altsun repository in the latest 14-day UTC window reported by GitHub; not additive across days.</desc>
+  <clipPath id="r"><rect width="216" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="182" height="20" fill="#24292f"/>
+    <rect x="182" width="34" height="20" fill="#1a7f37"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="91.0" y="14">Unique repo visitors · 14d</text>
+    <text x="199.0" y="14">4</text>
+  </g>
+</svg>

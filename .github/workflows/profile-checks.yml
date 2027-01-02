@@ -20,3 +20,5 @@ jobs:
           python-version: '3.12'
       - name: Test statistics updates
         run: python -m unittest discover -s tests -v
+      - name: Verify traffic badges
+        run: python -B verification/traffic/check.py

@@ -178,27 +178,32 @@ partition tests ensure the refresh cannot overwrite the badges. This verifies
 the bounded documentation/asset contract, not a donation amount or GitHub's
 renderer.
 
-**Visitor counter (L1 documentation-only).** Both locale pages show one
-[GitHub Profile Views Counter](https://github.com/antonkomarev/github-profile-views-counter)
-badge from the existing free service: `username=altsun`, `color=0e75b6`, `style=flat`,
-label `Profile views` in English and `Lượt xem hồ sơ` in Vietnamese. The badge sits
-after the introduction (after the Projects/contributions navigation in English) and
-before the AI team heading, outside the generated statistics partition. Both URLs
-count the same `altsun` profile; the service increments only requests whose
-User-Agent starts with `github-camo`, so GitHub's image proxy is the counter client.
-It counts rendered page hits, including repeat views and automated fetches, not
-unique people. When the external service is unavailable or changes its URL, the
-badge may not render; the displayed count is owned by that service and is not
-verifiable from this repository. The checked-in labels and URLs were also rendered
-by the service at review time.
+## GitHub repository traffic
 
-Run `python -B -m unittest discover -s tests -v` (and with `-O`). Windows Python
-3.12.0 and WSL Linux Python 3.10.12: 20/20 tests passed in each mode, exit 0, no
-skips. `test_visitor_counter_bilingual_contract` checks the exact URL, label, alt
-text, placement and that each locale has one badge outside generated statistics.
-Its independent 2×2×2 presence/placement truth table accepts the one intended state
-and rejects the other seven; six additional negative controls cover a wrong
-username, wrong labels, duplicate badges and a missing badge in each locale.
-Synthetic weekly refreshes (LF/CRLF, 0/1000 PRs) keep both badges unchanged and
-idempotent. This verifies the Markdown contract only, not the external service's
-uptime, count, or GitHub's live rendering.
+The visitor counter from PR #11 was replaced because it counted GitHub Camo
+badge requests, not GitHub profile page views. Both READMEs now have one
+permanent `TRAFFIC` block between the introduction and the AI-team heading. The
+block contains static SVG badges under `assets/traffic/{en,vi}/` generated from
+first-party GitHub REST Traffic API data for the repository
+`github.com/altsun/altsun`. The README captions state that these are
+**repository** page views, not views of the `github.com/altsun` profile page,
+and show the last successful data update in UTC.
+
+The candidate audit, ADR, metric definitions, provenance, verification results,
+owner credential setup and limits are documented in
+[`verification/traffic/README.md`](../traffic/README.md). In particular:
+
+- repository views (14 days) and unique repository visitors (14 days) come from
+  the latest accepted GitHub Traffic API window; unique visitors are never the
+  sum of daily unique counts;
+- views since tracking sum each observed UTC day once and are hidden while any
+  expected UTC day is missing (missing is unknown, never zero);
+- API failures keep last-known-good values and mark the dataset/README stale;
+- the current test/verification commands are
+  `python -B -m unittest discover -s tests -v` and
+  `python -B verification/traffic/check.py`.
+
+The previous Komarev Markdown contract test was replaced by
+`test_repository_traffic_block_is_bilingual_and_permanent` and the traffic
+contract suite in `tests/test_traffic.py`. See the traffic verification document
+for the exact platform results, mutation/negative controls and remaining limits.

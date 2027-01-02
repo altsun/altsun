@@ -10,7 +10,11 @@ I started with AutoCAD scripts that took repetitive work off my plate. The proje
 
 [Projects](#projects) · [Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)
 
-![Profile views](https://komarev.com/ghpvc/?username=altsun&label=Profile%20views&color=0e75b6&style=flat)
+<!-- TRAFFIC:START -->
+![Repository views in the last 14 UTC days](assets/traffic/en/repo-views-14d.svg?v=d5389a0e3894) ![Unique visitors to github.com/altsun/altsun in the last 14 UTC days](assets/traffic/en/unique-visitors-14d.svg?v=d5389a0e3894) ![Repository views since tracking began, summed over observed UTC days](assets/traffic/en/repo-views-since-tracking.svg?v=d5389a0e3894)
+
+GitHub **repository** traffic for [altsun/altsun](https://github.com/altsun/altsun) — page views of the repository, not the github.com/altsun profile page. The 14-day values come from the latest successful Traffic API window; unique visitors are GitHub's deduplicated count for that window and cannot be added across days. Since-tracking views sum observed UTC daily views from 2026-12-19 onward (missing days are unknown, never zero; the badge is hidden while gaps exist). Last successful data update: **2027-01-02 17:27 UTC**; source: [GitHub REST Traffic API](https://docs.github.com/en/rest/metrics/traffic); [method and limits](verification/traffic/README.md).
+<!-- TRAFFIC:END -->
 
 ## AI team
 

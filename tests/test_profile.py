@@ -208,48 +208,48 @@ class ProfileContract(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.assert_partition(source, corrupted)
 
-    def test_visitor_counter_bilingual_contract(self):
+    def test_repository_traffic_block_is_bilingual_and_permanent(self):
         en = (ROOT / "README.md").read_text(encoding="utf-8")
         vi = (ROOT / "README.vi.md").read_text(encoding="utf-8")
-        service = "https://komarev.com/ghpvc/?"
-        labels = ("Profile%20views", "L%C6%B0%E1%BB%A3t%20xem%20h%E1%BB%93%20s%C6%A1")
-        alts = ("Profile views", "Lượt xem hồ sơ")
+        start, end = "<!-- TRAFFIC:START -->", "<!-- TRAFFIC:END -->"
+        headings = ("## AI team", "## Đội ngũ AI")
         intros = (
             "[Open-source contributions](https://github.com/freeCodeCamp/freeCodeCamp/pulls?q=is%3Apr+is%3Amerged+author%3Aaltsun)",
             "các dự án mã nguồn mở của mình còn dùng Python, TypeScript và AutoLISP.",
         )
-        headings = ("## AI team", "## Đội ngũ AI")
-        badges = [f"![{alt}]({service}username=altsun&label={label}&color=0e75b6&style=flat)"
-                  for alt, label in zip(alts, labels)]
+        locale_dirs = ("assets/traffic/en/", "assets/traffic/vi/")
 
         def verify_pair(english, vietnamese):
-            for page, badge, intro, heading in zip(
-                    (english, vietnamese), badges, intros, headings):
-                self.assertEqual(page.count(service), 1)
-                self.assertEqual(page.count(badge), 1)
-                self.assertEqual(page.count(badge.split("](", 1)[0][2:-1]), 1)
-                self.assertLess(page.index(intro), page.index(badge))
-                self.assertLess(page.index(badge), page.index(heading))
-                permanent = page
-                if stats.START in page and stats.END in page:
-                    before, rest = page.split(stats.START, 1)
-                    _, after = rest.split(stats.END, 1)
-                    permanent = before + after
-                self.assertIn(badge, permanent)
-            self.assertNotIn(stats.START, vietnamese)
-            self.assertNotIn(stats.END, vietnamese)
+            for page, heading, intro, directory in zip(
+                (english, vietnamese), headings, intros, locale_dirs
+            ):
+                self.assertEqual(page.count(start), 1)
+                self.assertEqual(page.count(end), 1)
+                block = page.split(start, 1)[1].split(end, 1)[0]
+                self.assertLess(page.index(intro), page.index(start))
+                self.assertLess(page.index(start), page.index(heading))
+                permanent = page.replace(start + block + end, "")
+                self.assertNotIn(start, permanent)
+                self.assertNotIn(end, permanent)
+                for forbidden in ("komarev.com", "ghpvc", "Profile views", "Lượt xem hồ sơ"):
+                    self.assertNotIn(forbidden, page)
+                for metric in ("repo-views-14d.svg", "unique-visitors-14d.svg",
+                               "repo-views-since-tracking.svg"):
+                    self.assertEqual(block.count(directory + metric), 1)
+                self.assertIn("GitHub REST Traffic API", block)
+                self.assertIn("method and limits" if heading == headings[0] else "phương pháp và giới hạn", block)
 
         verify_pair(en, vi)
 
-        # Independent 2×2×2 contract: both localized badges are present and
-        # placed outside the generated statistics partition.
+        # Independent 2x2x2 contract: both locale blocks are present and live
+        # outside the generated statistics partition.
+        traffic_block = en[en.index(start):en.index(end) + len(end)]
         results = []
         for en_ok, vi_ok, permanent in itertools.product((False, True), repeat=3):
-            english = en if en_ok else en.replace(badges[0] + "\n\n", "", 1)
-            vietnamese = vi if vi_ok else vi.replace(badges[1] + "\n\n", "", 1)
+            english = en if en_ok else en.split(start, 1)[0] + en.split(end, 1)[1]
+            vietnamese = vi if vi_ok else vi.split(start, 1)[0] + vi.split(end, 1)[1]
             if not permanent:
-                english = english.replace(badges[0] + "\n\n", "", 1).replace(
-                    stats.START + "\n", stats.START + "\n" + badges[0] + "\n\n", 1)
+                english = en + traffic_block
             try:
                 verify_pair(english, vietnamese)
                 accepted = True
@@ -259,21 +259,22 @@ class ProfileContract(unittest.TestCase):
         self.assertEqual([state for state in results if state[3]],
                          [(True, True, True, True)])
 
-        # Wrong account, wrong label, duplicates and missing badges are rejected.
-        mutations = (
-            (en.replace("username=altsun", "username=someone-else", 1), vi),
-            (en.replace(labels[0], "Profile+views", 1), vi),
-            (en, vi.replace(labels[1], labels[0], 1)),
-            (en + "\n" + badges[0] + "\n", vi),
-            (en.replace(badges[0] + "\n\n", "", 1), vi),
-            (en, vi.replace(badges[1] + "\n\n", "", 1)),
-        )
-        for english, vietnamese in mutations:
+        # Missing, duplicated and misplaced blocks are negative controls.
+        for english, vietnamese in (
+            (en.split(start, 1)[0] + en.split(end, 1)[1], vi),
+            (en, vi.split(start, 1)[0] + vi.split(end, 1)[1]),
+            (en + traffic_block, vi),
+        ):
             self.assertNotEqual((english, vietnamese), (en, vi))
-            with self.assertRaises((AssertionError, ValueError)):
+            with self.assertRaises(AssertionError):
                 verify_pair(english, vietnamese)
+        moved = en.replace(traffic_block, "").replace(
+            stats.START, stats.START + "\n" + traffic_block
+        )
+        with self.assertRaises(AssertionError):
+            verify_pair(moved, vi)
 
-        # The existing weekly updater preserves both permanent badges.
+        # The existing weekly statistics updater preserves the traffic block.
         for eol, count in itertools.product(("\n", "\r\n"), (0, 1000)):
             source = en.replace("\n", eol)
             updated = stats.replace_stats(source, stats.render({"Python": 5}, count))
@@ -281,6 +282,9 @@ class ProfileContract(unittest.TestCase):
             self.assertNotEqual(source, updated)
             verify_pair(updated.replace("\r\n", "\n"), vi)
             self.assertEqual(stats.replace_stats(updated, stats.render({"Python": 5}, count)), updated)
+            before_block = source.split(start, 1)[1].split(end, 1)[0]
+            after_block = updated.split(start, 1)[1].split(end, 1)[0]
+            self.assertEqual(before_block, after_block)
 
     def test_manga_translator_bilingual_project(self):
         en, vi = ((ROOT / name).read_text(encoding="utf-8")

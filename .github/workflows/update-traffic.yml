@@ -1,0 +1,45 @@
+name: Update GitHub traffic badges
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-statistics
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test profile and traffic updater
+        run: python -B -m unittest discover -s tests -v
+      - name: Verify traffic invariants
+        run: python -B verification/traffic/check.py
+      - name: Collect first-party GitHub traffic
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: python -B scripts/update_traffic.py
+      - name: Commit changed data, badges and profile pages
+        run: |
+          git add data/github-traffic.json assets/traffic README.md README.vi.md
+          if git diff --cached --quiet; then
+            echo "No traffic changes to commit."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: refresh repository traffic badges'
+          git push
+      - name: Fail when the latest traffic collection is stale
+        if: always()
+        run: python -B scripts/update_traffic.py --require-fresh
