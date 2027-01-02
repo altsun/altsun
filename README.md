@@ -52,7 +52,7 @@ I also donated to [freeCodeCamp](https://www.freecodecamp.org/donate/).
 
 ## 📊 Languages across my public repositories
 
-![Language shares — Python: 55.9%, JavaScript: 23.3%, Common Lisp: 12.6%, TypeScript: 5.5%, PLpgSQL: 1.5%, CSS: 0.4%, HTML: 0.3%, Shell: 0.2%, PowerShell: 0.2%, Lean: 0.2%, Clean: 0.0%](assets/languages.svg)
+![Language shares — Python: 62.0%, JavaScript: 20.3%, Common Lisp: 10.7%, TypeScript: 4.7%, PLpgSQL: 1.3%, CSS: 0.3%, HTML: 0.3%, Shell: 0.2%, PowerShell: 0.2%, Lean: 0.1%, Clean: 0.0%](assets/languages.svg)
 
 Based on source-code bytes reported by GitHub, not proficiency. Forks, archived repositories and this profile repository are excluded. GitHub may classify AutoLISP as Common Lisp. Percentages may not total 100% due to rounding.
 
@@ -60,10 +60,10 @@ Updated weekly on Mondays at 07:00 Vietnam time. PR counts may lag behind GitHub
 
 ## Source lines across selected public projects
 
-**228,068 non-blank source lines** across **8 projects**.
+**256,314 non-blank source lines** across **8 projects**.
 
-- Selected non-fork repositories: **152,355** lines.
-- [manga-translator](https://github.com/altsun/manga-translator) (public fork): **75,713** lines, including upstream code.
+- Selected non-fork repositories: **177,417** lines.
+- [manga-translator](https://github.com/altsun/manga-translator) (public fork): **78,897** lines, including upstream code.
 
 Counts include comments, exclude known vendor and generated paths, and describe repository contents, not individual authorship.
 [How this is measured](verification/profile/README.md#public-source-lines).
